@@ -4,7 +4,7 @@ import vm from 'node:vm'
 const html=await(await worker.fetch(new Request('https://localhost/'))).text()
 const js=html.split('<script>')[1].split('</script>')[0]
 new Function(js)
-const logic=js.slice(js.indexOf('function install'),js.indexOf('function setup(i)'))
+const logic=js.slice(js.indexOf('function install'),js.indexOf('let profile='))
 const msg={getFrom:()=>'a@example.com',getDate:()=>new Date(0),getSubject:()=>'urgent',getId:()=>'id',isUnread:()=>true,isInInbox:()=>true,isDraft:()=>false}
 const thread={getMessages:()=>[msg],getFirstMessageSubject:()=>msg.getSubject()}
 const event={isAllDayEvent:()=>false,getStartTime:()=>new Date(1),getEndTime:()=>new Date(2),getTitle:()=>'review'}
@@ -26,3 +26,26 @@ assert.throws(()=>intervals([]))
 const page=await(await worker.fetch(new Request('https://localhost/'),{periods:intervals(rows)})).text()
 assert.ok(page.includes('const periods=[30,15,30,30,30,30]'))
 console.log('Settings validation and injection passed')
+
+import {reminder,scan} from './monitor.mjs'
+import {seal,open,needed} from './accounts.mjs'
+const encrypted=seal('test','one')
+assert.equal(open(encrypted,'one'),'test')
+assert.throws(()=>open(encrypted,'two'))
+assert.equal(needed(5).length,1)
+assert.equal(needed(0).length,2)
+assert.equal(reminder('2026-12-24','2026-12-20',1),'')
+const renewal={agent:5,choice:0,zone:'Asia/Kolkata'}
+assert.equal(await scan(renewal,'2026-12-24','',new Date('2026-12-20')),undefined)
+assert.ok((await scan(renewal,'2026-12-24','',new Date('2026-12-23')))[1])
+console.log('Account and monitoring checks passed')
+import {account} from './accounts.mjs'
+const denied={setHeader(){},writeHead(status){this.status=status},end(){}}
+await account({method:'POST',headers:{}},denied,new URL('https://localhost/api/tick'))
+assert.equal(denied.status,403)
+const original=globalThis.fetch
+try{
+ globalThis.fetch=async url=>Response.json(String(url).includes('threads?')?{threads:[{id:'1'}]}:{messages:[{id:'2',labelIds:['INBOX','UNREAD'],payload:{headers:[{name:'Subject',value:'URGENT change'}]}}]})
+ const result=await scan({agent:0,choice:2,zone:'UTC'},'','test')
+ assert.match(result[1],/URGENT/)
+}finally{globalThis.fetch=original}

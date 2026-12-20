@@ -8,7 +8,7 @@ const agents=[
 export default {async fetch(req,env){
 const path=new URL(req.url).pathname
 if(path!=='/')return new Response(null,{status:404})
-return new Response(html.replace("/*intervals*/[30,30,30,30,30,30]",JSON.stringify(env?.periods??Array(6).fill(30))),{headers:{'Content-Type':'text/html;charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}})
+return new Response(html.replace("/*intervals*/[30,30,30,30,30,30]",JSON.stringify(env?.periods??Array(6).fill(30))),{headers:{'Content-Type':'text/html;charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}})
 }}
 const html=String.raw`<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Looma | 24/7 personal agents</title>
 <style>
@@ -17,13 +17,13 @@ section.wrap{padding-block:74px}h2{font-size:clamp(34px,3.4vw,50px);letter-spaci
 @media(max-width:900px){nav{gap:15px}.hero .wrap{grid-template-columns:1fr}.copy{text-align:center}.tag,.row{justify-content:center}.copy p{margin:auto}.art{max-width:540px;margin:auto}.grid{grid-template-columns:1fr 1fr}.n1{right:0}}
 @media(max-width:660px){header{height:70px}nav{display:none}.grid{grid-template-columns:1fr}.btn{padding:15px;font-size:14px}.row{gap:8px}.copy p{font-size:17px}h1{font-size:clamp(41px,11.4vw,60px)}.art{margin-top:22px}.note{font-size:12px;padding:9px;gap:6px;border-radius:12px}.note small{font-size:11px}.note .icon{width:28px;height:28px}.note svg{width:18px}.n0{left:-5%}.n1{right:-6%;top:25%}.n2{left:0;bottom:2%}.hero .wrap{padding-bottom:22px}section.wrap{padding-block:46px}.line:not(dialog .line){align-items:start;flex-direction:column}.spark{font-size:28px}.brand{font-size:23px}}
 </style>
-<header class=wrap><a class=brand href="#"><span class=logo><i></i><i></i><i></i></span>Looma</a><nav><a href="#agents">Agents</a><a href="#how">How it works</a><a href="#pricing">Free access</a><a href="#faq">FAQ</a></nav><button class=btn onclick="setup(0)">Get started</button></header>
+<header class=wrap><a class=brand href="#"><span class=logo><i></i><i></i><i></i></span>Looma</a><nav><a href="#agents">Agents</a><a href="#how">How it works</a><a href="#pricing">Free access</a><a href="#faq">FAQ</a></nav><button class=btn id=accountBtn>Get started</button></header>
 <main><div class=hero><div class=wrap><div class=copy><div class=tag>✦ &nbsp;FREE PERSONAL AGENTS</div><h1>Stay in the loop.<br><span>Go offline.</span></h1><p>Personal agents watch your inbox, track follow-ups and flag important updates while you’re away from your screen.</p><div class=row><a href="#agents" class=btn>Explore agents</a><button class="btn outline" onclick="demo(0)"><svg width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M3 1L15 8L3 15Z"/></svg>See demo</button></div></div>
 <div class=art aria-hidden=true><div class=orbit></div><div class="orbit b"></div><canvas width=900 height=900></canvas><span class=spark>✦</span><span class="spark s">✦</span><span class="spark t">✦</span></div></div></div>
 <section class=wrap id=agents><h2>Meet your agents</h2><p>Choose the tasks you’d like to hand off.</p><div class=grid id=cards></div></section>
-<div class=band><section class=wrap id=how><h2>How it works</h2><div class=grid><div><h3>Pick an agent</h3><p>Try a sample alert and choose what you’d like to track.</p></div><div><h3>Set up agent</h3><p>Choose your settings and copy the generated script. Your settings stay in this browser until you copy them.</p></div><div><h3>Approve access</h3><p>Run install in your own Google Apps Script project. Once authorized, it checks on the selected schedule and emails you.</p></div></div></section></div>
+<div class=band><section class=wrap id=how><h2>How it works</h2><div class=grid><div><h3>Pick an agent</h3><p>Try a sample alert and choose what you’d like to track.</p></div><div><h3>Set up agent</h3><p>Choose your settings. When Google sign-in is available, connect your account or use a manual script.</p></div><div><h3>Approve access</h3><p>Review Google permissions and save your hosted monitor, or run install in your own Google Apps Script project.</p></div></div></section></div>
 <section class="wrap line" id=pricing><div><h2>All six agents are free</h2><p>Choose as many agents as you like. No subscription or payment details required.</p></div><button class=btn onclick="setup(0)">Set up an agent</button></section>
-<div class=band><section class=wrap id=faq><h2>Frequently asked questions</h2><details open><summary>Can I start monitoring today?</summary><p>Yes. Install a script in your Google account to start checks. Demos use examples. Timing depends on Google quotas and availability.</p></details><details><summary>What information do you collect?</summary><p>The builder runs in your browser. Looma receives no inbox contents or setup preferences. Google runs your script. Update Radar contacts the page you choose.</p></details><details><summary>How do I manage multiple agents?</summary><p>Create one project per agent. Run stopLooma in that project to disable its checks. Review permissions in your Google account.</p></details></section></div></main>
+<div class=band><section class=wrap id=faq><h2>Frequently asked questions</h2><details open><summary>Can I start monitoring today?</summary><p>Yes. Install a script in your Google account to start checks. Demos use examples. Timing depends on Google quotas and availability.</p></details><details><summary>What information do you collect?</summary><p>Manual scripts run in your Google account. Hosted mode stores your Google ID, email, encrypted refresh token and monitoring preferences in Neon. It processes message metadata or calendar events for alerts and stores a change fingerprint and check status. Update Radar requests your selected public page. Delete your account under My agents to clear hosted data.</p></details><details><summary>How do I manage multiple agents?</summary><p>Use My agents for hosted monitors. For manual scripts, create one project per agent. Run stopLooma in that project to disable its checks. Review permissions in your Google account.</p></details></section></div></main>
 <footer class=wrap><strong>Looma</strong><a href="#">Back to top</a></footer>
 <dialog><div class=line><strong id=mode></strong><button id=close aria-label="Close" onclick="dlg.close()">×</button></div><div id=panel></div></dialog>
 <script>
@@ -103,6 +103,47 @@ function scan(db,now,me){
  if(left<0||left>[1,3,7][setting])return
  return [value,'Your renewal is due on '+value+'. Check your subscription before it renews.']
 }]
+let profile={}
+const accountBtn=document.querySelector('#accountBtn')
+async function request(path,data){
+ const r=await fetch('/api/'+path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})
+ if(!r.ok)throw Error()
+ return r.json()
+}
+async function refresh(){
+ profile=await request('me').catch(()=>({}))
+ accountBtn.textContent=profile.email?'My agents':profile.ready?'Sign in with Google':'Get started'
+}
+function dashboard(){
+ if(!profile.ready)return setup(0)
+ if(!profile.email){location.href='/auth/google';return}
+ openPanel('My agents','<p id=address></p><div id=jobs></div><button class=btn onclick="setup(0)">Add or update agent</button><div class=row><button class=text onclick="leave(false)">Sign out</button><button onclick="leave(true)">Delete account</button></div>')
+ panel.querySelector('#address').textContent=profile.email
+ const list=panel.querySelector('#jobs')
+ if(!profile.jobs.length)list.innerHTML='<div class=sample>No hosted monitors yet. Choose an agent to start.</div>'
+ for(const job of profile.jobs){
+  const block=document.createElement('div')
+  block.className='sample'
+  block.innerHTML='<strong>'+agents[job.agent][0]+'</strong><p></p><button class=text>Edit</button> · <button>Stop and remove</button>'
+  block.querySelector('p').textContent=agents[job.agent][4+job.choice]+' • '+job.status+(job.checked?' • '+new Date(job.checked).toLocaleString():'')
+  block.querySelector('button').onclick=()=>setup(job.agent)
+  block.lastChild.onclick=async()=>{if(confirm('Remove this monitor?'))try{await request('remove',{agent:job.agent});await refresh();dashboard()}catch{alert('Could not remove monitor.')}}
+  list.append(block)
+ }
+}
+async function leave(remove){
+ if(remove&&!confirm('Delete your Looma account, hosted monitors and saved Google connection?'))return
+ try{await request(remove?'disconnect':'logout',{});location.replace('/')}catch{alert('Please retry.')}
+}
+accountBtn.onclick=dashboard
+refresh().then(()=>{
+ const params=new URLSearchParams(location.search)
+ if(params.has('auth'))openPanel('Google connection incomplete','<p>Check your Google permissions and try again with the same account.</p>')
+ else if(profile.email&&/^[0-5]$/.test(params.get('setup')))setup(Number(params.get('setup')))
+ else if(profile.email&&params.has('dashboard'))dashboard()
+ if(location.search)history.replaceState(null,'','/')
+})
+
 function setup(i){
 const labels=['Sender email address','','Public HTTPS page','','','Renewal date']
 const notes=['Checks the latest message in up to 50 unread threads from the last day. Matches a sender or subject keywords.','Checks up to 50 recent sent threads from the last 30 days for unanswered messages. Some messages may need no reply.','Alerts when the page text changes. The first run saves a baseline. Use a public, static page without private tokens.','Emails up to 20 unread thread subjects once a day after the selected hour in your script time zone.','Checks for overlapping timed events on your primary calendar.','Sends one reminder for the date you enter, using the script time zone.']
@@ -110,6 +151,30 @@ openPanel('Free setup',picker(i,'setup')+'<p>'+notes[i]+'</p><form><label>Watch 
 const f=panel.querySelector('form')
 if(i===0)f.pref.onchange=()=>{f.detail.disabled=f.pref.value!=='0';f.detail.parentNode.style.display=f.detail.disabled?'none':'block'}
 if(i===5)f.detail.min=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)
+if(profile.ready){
+ const connected=profile.allowed?.[i]
+ const info=document.createElement('p')
+ info.textContent='Hosted checks run about every '+periods[i]+' minutes. Google access is used to '+([0,1,3].includes(i)?'read Gmail threads and ':i===4?'read calendar events and ':'')+'send alerts to your own email. One hosted monitor per agent.'
+ panel.insertBefore(info,f)
+ const button=document.createElement('button')
+ button.className='btn'
+ button.type='button'
+ button.textContent=connected?'Save hosted monitor':profile.email?'Connect Google permissions':'Sign in with Google'
+ button.onclick=async()=>{
+  if(!profile.email){location.href='/auth/google';return}
+  if(!connected){location.href='/auth/google?agent='+i;return}
+  if(!f.reportValidity())return
+  button.disabled=true
+  try{
+   await request('save',{agent:i,choice:Number(f.pref.value),detail:f.detail&&!f.detail.disabled?f.detail.value:'',zone:Intl.DateTimeFormat().resolvedOptions().timeZone})
+   await refresh();dashboard()
+  }catch{button.disabled=false;alert('Unable to save. Check the settings and sign in again.')}
+ }
+ f.querySelector('button').classList.add('outline')
+ f.querySelector('button').textContent='Generate manual script'
+ f.insertBefore(button,f.querySelector('button'))
+}
+
 f.onsubmit=e=>{
  e.preventDefault()
  const value=f.detail&&!f.detail.disabled?f.detail.value:''
@@ -141,3 +206,4 @@ oval(eye-9,467,24,39,'#110e22');oval(eye-16,449,8,11,'white')
 }
 c.beginPath();c.moveTo(399,543);c.quadraticCurveTo(423,573,447,543);c.lineWidth=9;c.lineCap='round';c.strokeStyle='white';c.stroke()
 </script></html>`
+

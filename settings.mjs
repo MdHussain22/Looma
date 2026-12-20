@@ -21,3 +21,4 @@ export async function settings(){
  if(Date.now()>=next)await (pending ||= refresh())
  return cached
 }
+
