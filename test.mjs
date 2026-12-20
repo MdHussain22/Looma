@@ -11,7 +11,7 @@ const event={isAllDayEvent:()=>false,getStartTime:()=>new Date(1),getEndTime:()=
 for(let i=0;i<6;i++){
  let key=null,sent=0,triggers=0,body='initial'
  const db={getProperty:()=>key,setProperty:(k,v)=>key=v}
- const ctx={LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})},PropertiesService:{getScriptProperties:()=>db},Session:{getEffectiveUser:()=>({getEmail:()=>'a@example.com'}),getScriptTimeZone:()=> 'UTC'},MailApp:{sendEmail(){sent++}},ScriptApp:{getProjectTriggers:()=>[],newTrigger:()=>({timeBased:()=>({everyMinutes:()=>({create(){triggers++}})})})},GmailApp:{search:()=>[thread]},CalendarApp:{getDefaultCalendar:()=>({getEvents:()=>[event,event]})},Utilities:{formatDate:(d,t,f)=>f==='H'?'15':'2026-12-20',base64Encode:x=>x,computeDigest:(a,b)=>b,DigestAlgorithm:{}},UrlFetchApp:{fetch:()=>({getResponseCode:()=>200,getContentText:()=>body})},setting:i===0?2:0,value:'2026-12-21',title:'Looma'}
+ const ctx={intervalMinutes:30,LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})},PropertiesService:{getScriptProperties:()=>db},Session:{getEffectiveUser:()=>({getEmail:()=>'a@example.com'}),getScriptTimeZone:()=> 'UTC'},MailApp:{sendEmail(){sent++}},ScriptApp:{getProjectTriggers:()=>[],newTrigger:()=>({timeBased:()=>({everyMinutes:()=>({create(){triggers++}})})})},GmailApp:{search:()=>[thread]},CalendarApp:{getDefaultCalendar:()=>({getEvents:()=>[event,event]})},Utilities:{formatDate:(d,t,f)=>f==='H'?'15':'2026-12-20',base64Encode:x=>x,computeDigest:(a,b)=>b,DigestAlgorithm:{}},UrlFetchApp:{fetch:()=>({getResponseCode:()=>200,getContentText:()=>body})},setting:i===0?2:0,value:'2026-12-21',title:'Looma'}
  const code=vm.runInNewContext(logic+';[install,stopLooma,checkLooma,scans['+i+']].join("\\n")')
  vm.runInNewContext(code+';install()',ctx)
  if(i===2){assert.equal(sent,0);body='new'}
@@ -19,3 +19,10 @@ for(let i=0;i<6;i++){
  assert.equal(sent,1);assert.equal(triggers,1)
 }
 console.log('Six agent simulations passed')
+
+import {intervals} from './settings.mjs'
+const rows=Array.from({length:6},(_,agent_id)=>({agent_id,interval_minutes:agent_id===1?15:30}))
+assert.throws(()=>intervals([]))
+const page=await(await worker.fetch(new Request('https://localhost/'),{periods:intervals(rows)})).text()
+assert.ok(page.includes('const periods=[30,15,30,30,30,30]'))
+console.log('Settings validation and injection passed')

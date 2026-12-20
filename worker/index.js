@@ -8,7 +8,7 @@ const agents=[
 export default {async fetch(req,env){
 const path=new URL(req.url).pathname
 if(path!=='/')return new Response(null,{status:404})
-return new Response(html,{headers:{'Content-Type':'text/html;charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}})
+return new Response(html.replace("/*intervals*/[30,30,30,30,30,30]",JSON.stringify(env?.periods??Array(6).fill(30))),{headers:{'Content-Type':'text/html;charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}})
 }}
 const html=String.raw`<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Looma | 24/7 personal agents</title>
 <style>
@@ -21,13 +21,13 @@ section.wrap{padding-block:74px}h2{font-size:clamp(34px,3.4vw,50px);letter-spaci
 <main><div class=hero><div class=wrap><div class=copy><div class=tag>✦ &nbsp;FREE PERSONAL AGENTS</div><h1>Stay in the loop.<br><span>Go offline.</span></h1><p>Personal agents watch your inbox, track follow-ups and flag important updates while you’re away from your screen.</p><div class=row><a href="#agents" class=btn>Explore agents</a><button class="btn outline" onclick="demo(0)"><svg width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M3 1L15 8L3 15Z"/></svg>See demo</button></div></div>
 <div class=art aria-hidden=true><div class=orbit></div><div class="orbit b"></div><canvas width=900 height=900></canvas><span class=spark>✦</span><span class="spark s">✦</span><span class="spark t">✦</span></div></div></div>
 <section class=wrap id=agents><h2>Meet your agents</h2><p>Choose the tasks you’d like to hand off.</p><div class=grid id=cards></div></section>
-<div class=band><section class=wrap id=how><h2>How it works</h2><div class=grid><div><h3>Pick an agent</h3><p>Try a sample alert and choose what you’d like to track.</p></div><div><h3>Set up agent</h3><p>Choose your settings and copy the generated script. Your settings stay in this browser until you copy them.</p></div><div><h3>Approve access</h3><p>Run install in your own Google Apps Script project. Once authorized, it checks every 30 minutes and emails you.</p></div></div></section></div>
+<div class=band><section class=wrap id=how><h2>How it works</h2><div class=grid><div><h3>Pick an agent</h3><p>Try a sample alert and choose what you’d like to track.</p></div><div><h3>Set up agent</h3><p>Choose your settings and copy the generated script. Your settings stay in this browser until you copy them.</p></div><div><h3>Approve access</h3><p>Run install in your own Google Apps Script project. Once authorized, it checks on the selected schedule and emails you.</p></div></div></section></div>
 <section class="wrap line" id=pricing><div><h2>All six agents are free</h2><p>Choose as many agents as you like. No subscription or payment details required.</p></div><button class=btn onclick="setup(0)">Set up an agent</button></section>
 <div class=band><section class=wrap id=faq><h2>Frequently asked questions</h2><details open><summary>Can I start monitoring today?</summary><p>Yes. Install a script in your Google account to start checks. Demos use examples. Timing depends on Google quotas and availability.</p></details><details><summary>What information do you collect?</summary><p>The builder runs in your browser. Looma receives no inbox contents or setup preferences. Google runs your script. Update Radar contacts the page you choose.</p></details><details><summary>How do I manage multiple agents?</summary><p>Create one project per agent. Run stopLooma in that project to disable its checks. Review permissions in your Google account.</p></details></section></div></main>
 <footer class=wrap><strong>Looma</strong><a href="#">Back to top</a></footer>
 <dialog><div class=line><strong id=mode></strong><button id=close aria-label="Close" onclick="dlg.close()">×</button></div><div id=panel></div></dialog>
 <script>
-const agents=${JSON.stringify(agents)},dlg=document.querySelector('dialog'),panel=document.querySelector('#panel')
+const periods=/*intervals*/[30,30,30,30,30,30];const agents=${JSON.stringify(agents)},dlg=document.querySelector('dialog'),panel=document.querySelector('#panel')
 const paths=['M2 5H22V19H2Z M2 6L12 13L22 6','M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 6V12L16 14','M21 9A10 10 0 1 1 15 3 M17 12A5 5 0 1 1 12 7 M12 12L21 3','M17 12A5 5 0 1 1 7 12A5 5 0 1 1 17 12M12 1V4M12 20V23M1 12H4M20 12H23M4 4L6 6M18 18L20 20M4 20L6 18M18 6L20 4','M3 5H21V21H3Z M3 10H21M8 3V7M16 3V7','M4 17Q6 14 6 9A6 6 0 0 1 18 9Q18 14 20 17ZM10 20Q12 23 14 20']
 function icon(i){return '<span class="icon c'+i+'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg></span>'}
 agents.forEach(([name,desc],i)=>{
@@ -40,7 +40,7 @@ function demo(i){openPanel('Demo · Sample data',picker(i,'demo')+'<div class=sa
 function install(){
   stopLooma()
   checkLooma()
-  ScriptApp.newTrigger('checkLooma').timeBased().everyMinutes(30).create()
+  ScriptApp.newTrigger('checkLooma').timeBased().everyMinutes(intervalMinutes).create()
 }
 function stopLooma(){
   ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==='checkLooma').forEach(t=>ScriptApp.deleteTrigger(t))
@@ -106,7 +106,7 @@ function scan(db,now,me){
 function setup(i){
 const labels=['Sender email address','','Public HTTPS page','','','Renewal date']
 const notes=['Checks the latest message in up to 50 unread threads from the last day. Matches a sender or subject keywords.','Checks up to 50 recent sent threads from the last 30 days for unanswered messages. Some messages may need no reply.','Alerts when the page text changes. The first run saves a baseline. Use a public, static page without private tokens.','Emails up to 20 unread thread subjects once a day after the selected hour in your script time zone.','Checks for overlapping timed events on your primary calendar.','Sends one reminder for the date you enter, using the script time zone.']
-openPanel('Free setup',picker(i,'setup')+'<p>'+notes[i]+'</p><form><label>Watch for<select name=pref>'+agents[i].slice(4).map((s,j)=>'<option value="'+j+'">'+s+'</option>').join('')+'</select></label>'+(labels[i]?'<label id=extra>'+labels[i]+'<input required maxlength=500 type="'+(i===0?'email':i===2?'url':'date')+'" name=detail></label>':'')+'<button class=btn>Generate script</button></form><p>Runs in your Google account every 30 minutes after installation. Alerts go to your email.</p>')
+openPanel('Free setup',picker(i,'setup')+'<p>'+notes[i]+'</p><form><label>Watch for<select name=pref>'+agents[i].slice(4).map((s,j)=>'<option value="'+j+'">'+s+'</option>').join('')+'</select></label>'+(labels[i]?'<label id=extra>'+labels[i]+'<input required maxlength=500 type="'+(i===0?'email':i===2?'url':'date')+'" name=detail></label>':'')+'<button class=btn>Generate script</button></form><p>Runs in your Google account every '+periods[i]+' minutes after installation. Alerts go to your email.</p>')
 const f=panel.querySelector('form')
 if(i===0)f.pref.onchange=()=>{f.detail.disabled=f.pref.value!=='0';f.detail.parentNode.style.display=f.detail.disabled?'none':'block'}
 if(i===5)f.detail.min=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)
@@ -114,7 +114,7 @@ f.onsubmit=e=>{
  e.preventDefault()
  const value=f.detail&&!f.detail.disabled?f.detail.value:''
  if(i===2&&!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(?:[/?#]|$)/i.test(value)){f.detail.setCustomValidity('Enter a public https:// address');f.detail.reportValidity();f.detail.oninput=()=>f.detail.setCustomValidity('');return}
- const code='const title='+JSON.stringify(agents[i][0])+', setting='+Number(f.pref.value)+', value='+JSON.stringify(value)+'\n'+[install,stopLooma,checkLooma,scans[i]].join('\n')
+ const code='const intervalMinutes='+periods[i]+', title='+JSON.stringify(agents[i][0])+', setting='+Number(f.pref.value)+', value='+JSON.stringify(value)+'\n'+[install,stopLooma,checkLooma,scans[i]].join('\n')
  openPanel('Install '+agents[i][0],'<p>Review the script. It needs '+(i===2?'external page access':i===4?'calendar access':i===5?'a scheduled trigger':'Gmail access, which can include permission to modify mail')+' and permission to send email to your own account.</p><textarea readonly aria-label="Google Apps Script" style="width:100%;height:110px;margin-top:12px"></textarea><button class=btn id=copyCode>Copy script</button><ol style="line-height:1.45"><li>Open a new Google Apps Script project.</li><li>Replace the starter code, save and run <b>install</b>. Review Google’s permission prompt.</li><li>Confirm a successful execution and check Triggers for <b>checkLooma</b>.</li></ol><a class="btn outline" href="https://script.google.com/home/projects/create" target="_blank" rel="noopener noreferrer">Open Google Apps Script</a><p>Run <b>stopLooma</b> to stop checks. Use a separate project for each agent.</p>')
  const t=panel.querySelector('textarea');t.value=code
  panel.querySelector('#copyCode').onclick=async function(){try{await navigator.clipboard.writeText(code);this.textContent='Copied'}catch{t.select();this.textContent='Select and copy manually'}}
