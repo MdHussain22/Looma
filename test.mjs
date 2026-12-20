@@ -1,0 +1,21 @@
+import worker from './worker/index.js'
+import assert from 'node:assert/strict'
+import vm from 'node:vm'
+const html=await(await worker.fetch(new Request('https://localhost/'))).text()
+const js=html.split('<script>')[1].split('</script>')[0]
+new Function(js)
+const logic=js.slice(js.indexOf('function install'),js.indexOf('function setup(i)'))
+const msg={getFrom:()=>'a@example.com',getDate:()=>new Date(0),getSubject:()=>'urgent',getId:()=>'id',isUnread:()=>true,isInInbox:()=>true,isDraft:()=>false}
+const thread={getMessages:()=>[msg],getFirstMessageSubject:()=>msg.getSubject()}
+const event={isAllDayEvent:()=>false,getStartTime:()=>new Date(1),getEndTime:()=>new Date(2),getTitle:()=>'review'}
+for(let i=0;i<6;i++){
+ let key=null,sent=0,triggers=0,body='initial'
+ const db={getProperty:()=>key,setProperty:(k,v)=>key=v}
+ const ctx={LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})},PropertiesService:{getScriptProperties:()=>db},Session:{getEffectiveUser:()=>({getEmail:()=>'a@example.com'}),getScriptTimeZone:()=> 'UTC'},MailApp:{sendEmail(){sent++}},ScriptApp:{getProjectTriggers:()=>[],newTrigger:()=>({timeBased:()=>({everyMinutes:()=>({create(){triggers++}})})})},GmailApp:{search:()=>[thread]},CalendarApp:{getDefaultCalendar:()=>({getEvents:()=>[event,event]})},Utilities:{formatDate:(d,t,f)=>f==='H'?'15':'2026-12-20',base64Encode:x=>x,computeDigest:(a,b)=>b,DigestAlgorithm:{}},UrlFetchApp:{fetch:()=>({getResponseCode:()=>200,getContentText:()=>body})},setting:i===0?2:0,value:'2026-12-21',title:'Looma'}
+ const code=vm.runInNewContext(logic+';[install,stopLooma,checkLooma,scans['+i+']].join("\\n")')
+ vm.runInNewContext(code+';install()',ctx)
+ if(i===2){assert.equal(sent,0);body='new'}
+ vm.runInNewContext('checkLooma();checkLooma()',ctx)
+ assert.equal(sent,1);assert.equal(triggers,1)
+}
+console.log('Six agent simulations passed')
