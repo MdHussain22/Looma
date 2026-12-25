@@ -16,14 +16,16 @@ const html=String.raw`<!doctype html><html lang=en><meta charset=utf-8><meta nam
 section.wrap{padding-block:74px}h2{font-size:clamp(34px,3.4vw,50px);letter-spacing:-.055em;margin:0 0 12px}h3{font-size:23px;letter-spacing:-.8px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:32px}.card{border:1px solid #e6e3ee;padding:26px;border-radius:23px;display:flex;flex-direction:column;align-items:start;gap:17px}.card:hover{border-color:#bdb0fc}.card p{flex:1}.card button,.text{color:var(--v);font-weight:600}.band{background:#f6f4ff}.line{gap:20px}details{border-bottom:1px solid #e4e1ef;padding:22px 0}summary{cursor:pointer;font-weight:bold;font-size:18px}details p{margin-top:15px}footer{border-top:1px solid #eee;padding:30px 0}dialog{max-height:90vh;overflow:auto;border:none;border-radius:24px;padding:34px;width:min(440px,92%);color:inherit}dialog::backdrop{background:#18132b88;backdrop-filter:blur(5px)}dialog h3{margin:18px 0 10px}dialog p,label{font-size:15px}input,select{width:100%;background:white;border:1px solid #d6d2e4;border-radius:12px;padding:12px;color:inherit;margin-top:8px}label,dialog .btn{display:block;margin-top:18px;width:100%}.sample{background:#f4f2ff;padding:20px;border-radius:16px;margin:20px 0;line-height:1.5}#close{font-size:28px}#error{color:#a93338}
 @media(max-width:900px){nav{gap:15px}.hero .wrap{grid-template-columns:1fr}.copy{text-align:center}.tag,.row{justify-content:center}.copy p{margin:auto}.art{max-width:540px;margin:auto}.grid{grid-template-columns:1fr 1fr}.n1{right:0}}
 @media(max-width:660px){header{height:70px}nav{display:none}.grid{grid-template-columns:1fr}.btn{padding:15px;font-size:14px}.row{gap:8px}.copy p{font-size:17px}h1{font-size:clamp(41px,11.4vw,60px)}.art{margin-top:22px}.note{font-size:12px;padding:9px;gap:6px;border-radius:12px}.note small{font-size:11px}.note .icon{width:28px;height:28px}.note svg{width:18px}.n0{left:-5%}.n1{right:-6%;top:25%}.n2{left:0;bottom:2%}.hero .wrap{padding-bottom:22px}section.wrap{padding-block:46px}.line:not(dialog .line){align-items:start;flex-direction:column}.spark{font-size:28px}.brand{font-size:23px}}
+#board{padding:26px 0 34px;overflow-wrap:anywhere}#board h2,#board h3{margin:0 auto 0 0}#board h2{font-size:34px}#board p,.hint{font-size:15px;margin:12px 0;line-height:1.5}.bar{display:flex;align-items:center;flex-wrap:wrap;gap:14px}.jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));gap:16px;margin:20px 0}.job,.empty{padding:22px;border:1px solid #ded9ee;border-radius:20px;background:white;box-shadow:0 6px 20px #36257008}.empty{background:#f7f5ff;margin-top:16px}.job h3{font-size:20px}.pill,.notice{background:#dcf8ed;color:#146449;font-size:13px;font-weight:bold;padding:7px 12px;border-radius:18px}.notice{margin-top:16px;border-radius:12px;padding:14px}.warn{background:#fff1da;color:#854000}.job strong{display:block;margin:16px 0 8px}.job small,label small{display:block;color:#635e75;line-height:1.55;margin-top:5px}.actions{padding-top:14px;margin-top:14px;border-top:1px solid #eeeaf7;font-size:14px}.remove{color:#873a46;font-size:14px;margin-left:auto}#board>.remove{display:block;margin-top:20px}#board .btn{display:inline-flex;margin-right:16px;padding:13px 20px}.manual{display:block;margin:18px auto 0}.hint{background:#f5f3ff;border-radius:12px;padding:14px;margin-top:18px}.err{color:#982039;margin-top:10px}button:disabled{opacity:.55;cursor:wait}dialog{width:min(490px,94%);padding:24px}dialog .line{margin-bottom:10px}dialog form+p{font-size:13px;margin-top:8px;text-align:center}body:has(#board:not([hidden])) .hero{display:none}
+@media(max-width:520px){.job,.empty{padding:16px}.bar{gap:12px}#board .btn{margin:4px 8px 12px 0}#board h2{font-size:25px}.job h3{font-size:18px}.job .icon{width:32px;height:32px}dialog{padding:18px}}
 </style>
 <header class=wrap><a class=brand href="#"><span class=logo><i></i><i></i><i></i></span>Looma</a><nav><a href="#agents">Agents</a><a href="#how">How it works</a><a href="#pricing">Free access</a><a href="#faq">FAQ</a></nav><button class=btn id=accountBtn>Get started</button></header>
-<main><div class=hero><div class=wrap><div class=copy><div class=tag>✦ &nbsp;FREE PERSONAL AGENTS</div><h1>Stay in the loop.<br><span>Go offline.</span></h1><p>Personal agents watch your inbox, track follow-ups and flag important updates while you’re away from your screen.</p><div class=row><a href="#agents" class=btn>Explore agents</a><button class="btn outline" onclick="demo(0)"><svg width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M3 1L15 8L3 15Z"/></svg>See demo</button></div></div>
+<main><section class=wrap id=board hidden></section><div class=hero><div class=wrap><div class=copy><div class=tag>✦ &nbsp;FREE PERSONAL AGENTS</div><h1>Stay in the loop.<br><span>Go offline.</span></h1><p>Personal agents watch your inbox, track follow-ups and flag important updates while you’re away from your screen.</p><div class=row><a href="#agents" class=btn>Explore agents</a><button class="btn outline" onclick="demo(0)"><svg width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M3 1L15 8L3 15Z"/></svg>See demo</button></div></div>
 <div class=art aria-hidden=true><div class=orbit></div><div class="orbit b"></div><canvas width=900 height=900></canvas><span class=spark>✦</span><span class="spark s">✦</span><span class="spark t">✦</span></div></div></div>
 <section class=wrap id=agents><h2>Meet your agents</h2><p>Choose the tasks you’d like to hand off.</p><div class=grid id=cards></div></section>
-<div class=band><section class=wrap id=how><h2>How it works</h2><div class=grid><div><h3>Pick an agent</h3><p>Try a sample alert and choose what you’d like to track.</p></div><div><h3>Set up agent</h3><p>Choose your settings. When Google sign-in is available, connect your account or use a manual script.</p></div><div><h3>Approve access</h3><p>Review Google permissions and save your hosted monitor, or run install in your own Google Apps Script project.</p></div></div></section></div>
+<div class=band><section class=wrap id=how><h2>How it works</h2><div class=grid><div><h3>Pick an agent</h3><p>Try a sample alert and choose what you’d like to track.</p></div><div><h3>Set up agent</h3><p>Select your rule. For Inbox Watcher, enter the sender you want to track.</p></div><div><h3>Start monitoring</h3><p>Start the agent and review Google permissions. My agents shows the result even when nothing matches.</p></div></div></section></div>
 <section class="wrap line" id=pricing><div><h2>All six agents are free</h2><p>Choose as many agents as you like. No subscription or payment details required.</p></div><button class=btn onclick="setup(0)">Set up an agent</button></section>
-<div class=band><section class=wrap id=faq><h2>Frequently asked questions</h2><details open><summary>Can I start monitoring today?</summary><p>Yes. Install a script in your Google account to start checks. Demos use examples. Timing depends on Google quotas and availability.</p></details><details><summary>What information do you collect?</summary><p>Manual scripts run in your Google account. Hosted mode stores your Google ID, email, encrypted refresh token and monitoring preferences in Neon. It processes message metadata or calendar events for alerts and stores a change fingerprint and check status. Update Radar requests your selected public page. Delete your account under My agents to clear hosted data.</p></details><details><summary>How do I manage multiple agents?</summary><p>Use My agents for hosted monitors. For manual scripts, create one project per agent. Run stopLooma in that project to disable its checks. Review permissions in your Google account.</p></details></section></div></main>
+<div class=band><section class=wrap id=faq><h2>Frequently asked questions</h2><details open><summary>Can I start monitoring today?</summary><p>Hosted monitoring is available to approved Google testers. Choose a rule, start monitoring and check My agents for results. Manual scripts are installed separately. Demos use examples. Timing depends on Google quotas and availability.</p></details><details><summary>What information do you collect?</summary><p>Manual scripts run in your Google account. Hosted mode stores your Google ID, email, encrypted refresh token and monitoring preferences in Neon. It processes message metadata or calendar events for alerts and stores a change fingerprint and check status. Update Radar requests your selected public page. Delete your account under My agents to clear hosted data.</p></details><details><summary>How do I manage multiple agents?</summary><p>Use My agents for hosted monitors. For manual scripts, create one project per agent. Run stopLooma in that project to disable its checks. Review permissions in your Google account.</p></details></section></div></main>
 <footer class=wrap><strong>Looma</strong><a href="#">Back to top</a></footer>
 <dialog><div class=line><strong id=mode></strong><button id=close aria-label="Close" onclick="dlg.close()">×</button></div><div id=panel></div></dialog>
 <script>
@@ -35,7 +37,7 @@ cards.innerHTML+='<article class=card>'+icon(i)+'<h3>'+name+'</h3><p>'+desc+'</p
 if(i<3)document.querySelector('.art').insertAdjacentHTML('beforeend','<div class="note n'+i+'">'+icon(i)+'<div><b>'+['Urgent email','Follow-up due','Update found'][i]+'</b><small>'+['Client proposal','Today, 2 PM','New job listing'][i]+'</small></div></div>')
 })
 function picker(i,fn){return '<label>Agent<select onchange="'+fn+'(+this.value)">'+agents.map((a,j)=>'<option value="'+j+'" '+(i===j?'selected':'')+'>'+a[0]+'</option>').join('')+'</select></label>'}
-function openPanel(title,content){document.querySelector('#mode').textContent=title;panel.innerHTML=content;if(!dlg.open)dlg.showModal()}
+function openPanel(title,content){document.querySelector('#mode').textContent=title;panel.innerHTML=content;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 function demo(i){openPanel('Demo · Sample data',picker(i,'demo')+'<div class=sample>'+icon(i)+'<h3>'+agents[i][0]+'</h3>'+agents[i][3]+'</div><button class=text onclick="demo('+((i+1)%6)+')">Next example</button><button class=btn onclick="setup('+i+')">Set up this agent</button>')}
 function install(){
   stopLooma()
@@ -103,79 +105,187 @@ function scan(db,now,me){
  if(left<0||left>[1,3,7][setting])return
  return [value,'Your renewal is due on '+value+'. Check your subscription before it renews.']
 }]
-let profile={}
-const accountBtn=document.querySelector('#accountBtn')
+let profile={loading:true},poll,version=0,notice=''
+const accountBtn=document.querySelector('#accountBtn'),board=document.querySelector('#board')
 async function request(path,data){
- const r=await fetch('/api/'+path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})
- if(!r.ok)throw Error()
+ const r=await fetch('/api/'+path,{cache:'no-store',signal:AbortSignal.timeout(90000),...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})})
+ if(!r.ok)throw Error(r.status===429?'Already checking or recently checked. Try again in a minute.':r.status===403?'Session or access expired. Reload and reconnect Google.':r.status===400?'Check the address, URL or date and try again.':'Request failed. Refresh to see the latest status.')
  return r.json()
 }
-async function refresh(){
- profile=await request('me').catch(()=>({}))
- accountBtn.textContent=profile.email?'My agents':profile.ready?'Sign in with Google':'Get started'
+function el(parent,tag,value,cls){
+ const node=document.createElement(tag);node.textContent=value;node.className=cls||'';parent.append(node);return node
+}
+function action(parent,label,fn,cls='text'){
+ const b=el(parent,'button',label,cls)
+ b.type='button'
+ b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){alert(e.message)}finally{b.disabled=false}}
+ return b
 }
 function dashboard(){
- if(!profile.ready)return setup(0)
+ if(profile.loading)return
+ if(!profile.ready)return init()
  if(!profile.email){location.href='/auth/google';return}
- openPanel('My agents','<p id=address></p><div id=jobs></div><button class=btn onclick="setup(0)">Add or update agent</button><div class=row><button class=text onclick="leave(false)">Sign out</button><button onclick="leave(true)">Delete account</button></div>')
- panel.querySelector('#address').textContent=profile.email
- const list=panel.querySelector('#jobs')
- if(!profile.jobs.length)list.innerHTML='<div class=sample>No hosted monitors yet. Choose an agent to start.</div>'
- for(const job of profile.jobs){
-  const block=document.createElement('div')
-  block.className='sample'
-  block.innerHTML='<strong>'+agents[job.agent][0]+'</strong><p></p><button class=text>Edit</button> · <button>Stop and remove</button>'
-  block.querySelector('p').textContent=agents[job.agent][4+job.choice]+' • '+job.status+(job.checked?' • '+new Date(job.checked).toLocaleString():'')
-  block.querySelector('button').onclick=()=>setup(job.agent)
-  block.lastChild.onclick=async()=>{if(confirm('Remove this monitor?'))try{await request('remove',{agent:job.agent});await refresh();dashboard()}catch{alert('Could not remove monitor.')}}
-  list.append(block)
+ if(dlg.open)dlg.close()
+ board.scrollIntoView({behavior:'instant'})
+}
+const stamp=v=>new Date(v).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
+function renderBoard(){
+ board.replaceChildren()
+ board.hidden=!profile.email
+ if(!profile.email)return
+ const jobs=profile.jobs
+ const bar=el(board,'div','','bar')
+ el(bar,'h2','My agents')
+ action(bar,'Refresh',()=>refresh())
+ action(bar,'Sign out',()=>leave(false))
+ el(board,'p','Alerts go to '+profile.email+' · Times shown in your local time.')
+ if(notice)el(board,'div',notice,'notice')
+ if(!jobs.length){
+  const empty=el(board,'div','','empty')
+  el(empty,'h3',profile.allowed.some(Boolean)?'Google connected · No agents running':'No agents running yet')
+  el(empty,'p','Choose a rule and start monitoring. Approving Google access alone does not create a rule.')
+  action(empty,'Set up Inbox Watcher',()=>setup(0),'btn')
+  action(empty,'Browse all agents',()=>location.hash='agents')
  }
+ const list=el(board,'div','','jobs')
+ for(const j of jobs){
+  const i=j.agent, busy=j.status==='Checking now'&&Date.parse(j.due)>Date.now()
+  const failed=j.status.startsWith('Check failed')||!profile.allowed[i]
+  const late=j.active&&Date.now()-Date.parse(j.due)>600000
+  const box=el(list,'article','','job')
+  const title=el(box,'div','','bar')
+  title.insertAdjacentHTML('afterbegin',icon(i))
+  el(title,'h3',agents[i][0])
+  el(title,'span',!j.active?'Paused':failed?'Needs attention':busy?'Checking':late?'Delayed':'Active','pill'+(!j.active||failed||late?' warn':''))
+  el(box,'p',agents[i][j.choice+4]+(j.detail?' · '+j.detail:'')+([3,5].includes(i)?' · '+j.zone:''))
+  el(box,'strong',profile.allowed[i]?j.status:'Reconnect Google to check this agent')
+  el(box,'small','Last check · '+(j.checked?stamp(j.checked):'No completed checks yet'))
+  if(j.active)el(box,'small',busy?'Check in progress':late?'Overdue since '+stamp(j.due)+' · Try Check now':Date.parse(j.due)<=Date.now()?'Next check · Due now':'Next check expected · '+stamp(j.due))
+  const controls=el(box,'div','','bar actions')
+  async function change(path,extra={}){
+   notice=''
+   await request(path,{agent:i,...extra})
+   await refresh()
+  }
+  if(j.active&&profile.allowed[i])action(controls,'Check now',async()=>{box.querySelector('strong').textContent='Checking…';try{await change('check')}catch(e){await refresh();throw e}}).disabled=busy
+  if(failed)action(controls,'Reconnect',()=>setup(i,null,true))
+  action(controls,'Edit',()=>setup(i))
+  action(controls,j.active?'Pause':'Resume',()=>change('toggle',{active:!j.active}))
+  action(controls,'Remove',()=>confirm('Remove '+agents[i][0]+' and its saved rule?')&&change('remove'),'remove')
+ }
+ if(jobs.length)action(board,'Add another agent',()=>location.hash='agents','btn')
+ action(board,'Delete account',()=>leave(true),'remove')
+}
+async function refresh(){
+ const gen=++version
+ clearTimeout(poll)
+ let data
+ try{data=await request('me')}catch{
+  if(gen!==version)return
+  board.hidden=false;board.textContent='Unable to load your agents. '
+  action(board,'Retry',()=>init())
+  accountBtn.textContent='Retry connection';profile={};return false
+ }
+ if(gen!==version)return
+ profile=data
+ accountBtn.textContent=profile.email?'My agents':'Sign in with Google'
+ renderBoard()
+ document.querySelectorAll('#cards .outline').forEach((b,i)=>b.textContent=profile.jobs?.some(j=>j.agent===i)?'Edit agent':'Set up agent')
+ if(profile.email){
+  const waiting=profile.jobs.some(j=>j.active&&(!j.checked||j.status==='Checking now')&&Date.parse(j.due)>Date.now()-60000)
+  poll=setTimeout(()=>{if(!document.hidden)refresh()},waiting?3000:60000)
+ }
+ return true
 }
 async function leave(remove){
  if(remove&&!confirm('Delete your Looma account, hosted monitors and saved Google connection?'))return
- try{await request(remove?'disconnect':'logout',{});location.replace('/')}catch{alert('Please retry.')}
+ await request(remove?'disconnect':'logout',{});location.replace('/')
 }
 accountBtn.onclick=dashboard
-refresh().then(()=>{
+function remember(data){try{sessionStorage.setItem('setup',JSON.stringify({...data,time:Date.now()}))}catch{}}
+function restore(){try{const d=JSON.parse(sessionStorage.getItem('setup'));sessionStorage.removeItem('setup');if(d&&Date.now()-d.time<600000)return d}catch{}}
+async function init(){
+ if(!await refresh())return
  const params=new URLSearchParams(location.search)
- if(params.has('auth'))openPanel('Google connection incomplete','<p>Check your Google permissions and try again with the same account.</p>')
- else if(profile.email&&/^[0-5]$/.test(params.get('setup')))setup(Number(params.get('setup')))
- else if(profile.email&&params.has('dashboard'))dashboard()
  if(location.search)history.replaceState(null,'','/')
-})
-
-function setup(i){
-const labels=['Sender email address','','Public HTTPS page','','','Renewal date']
-const notes=['Checks the latest message in up to 50 unread threads from the last day. Matches a sender or subject keywords.','Checks up to 50 recent sent threads from the last 30 days for unanswered messages. Some messages may need no reply.','Alerts when the page text changes. The first run saves a baseline. Use a public, static page without private tokens.','Emails up to 20 unread thread subjects once a day after the selected hour in your script time zone.','Checks for overlapping timed events on your primary calendar.','Sends one reminder for the date you enter, using the script time zone.']
-openPanel('Free setup',picker(i,'setup')+'<p>'+notes[i]+'</p><form><label>Watch for<select name=pref>'+agents[i].slice(4).map((s,j)=>'<option value="'+j+'">'+s+'</option>').join('')+'</select></label>'+(labels[i]?'<label id=extra>'+labels[i]+'<input required maxlength=500 type="'+(i===0?'email':i===2?'url':'date')+'" name=detail></label>':'')+'<button class=btn>Generate script</button></form><p>Runs in your Google account every '+periods[i]+' minutes after installation. Alerts go to your email.</p>')
+ if(params.has('auth')){
+  const d=restore()
+  openPanel('Google connection incomplete','<p>Check that you’re an approved tester, use the same account and review the permissions. Check My agents before retrying.</p>')
+  action(panel,'Retry setup',()=>setup(d?.agent??0,d),'btn')
+ }else if(profile.email){
+  const v=params.get('resume')??params.get('setup')
+  if(/^[0-5]$/.test(v))setup(+v,restore())
+  else if(params.has('started')){
+   restore()
+   const job=profile.jobs.find(j=>String(j.agent)===params.get('started'))
+   if(job&&job.active){notice=agents[job.agent][0]+' saved. Check the result below.';renderBoard()}
+   dashboard()
+  }else if(params.has('dashboard'))dashboard()
+ }
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&profile.email)refresh()})
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+init()
+function setup(i,draft=null,reconnect=false){
+if(profile.loading){
+ openPanel('Loading your settings','<p>Checking your Google connection…</p>')
+ refresh().then(()=>{if(dlg.open&&!profile.loading)setup(i,draft,reconnect)})
+ return
+}
+const labels=['Sender to watch','','Public HTTPS page','','','Renewal date']
+const notes=['Checks the latest message in up to 50 unread inbox threads from the last 24 hours. Matches a sender or subject keywords.','Checks up to 50 recent sent threads from the last 30 days for unanswered messages. Some messages may need no reply.','Alerts when the page text changes. The first run saves a baseline. Use a public, static page without private tokens.','Emails up to 20 unread thread subjects once a day after the selected hour in your selected time zone.','Checks for overlapping timed events on your primary calendar.','Sends one reminder for the date you enter, using your selected time zone.']
+openPanel('Free setup',picker(i,'setup')+'<p>'+notes[i]+'</p><form><label>Watch for<select name=pref>'+agents[i].slice(4).map((s,j)=>'<option value="'+j+'">'+s+'</option>').join('')+'</select></label>'+(labels[i]?'<label id=extra>'+labels[i]+'<input required maxlength=500 type="'+(i===0?'email':i===2?'url':'date')+'" name=detail></label>':'')+'<button class=btn>Generate script</button></form><p>Manual scripts run in your Google account every '+periods[i]+' minutes after installation. Alerts go to your email.</p>')
 const f=panel.querySelector('form')
 if(i===0)f.pref.onchange=()=>{f.detail.disabled=f.pref.value!=='0';f.detail.parentNode.style.display=f.detail.disabled?'none':'block'}
 if(i===5)f.detail.min=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)
-if(profile.ready){
- const connected=profile.allowed?.[i]
- const info=document.createElement('p')
- info.textContent='Hosted checks run about every '+periods[i]+' minutes. Google access is used to '+([0,1,3].includes(i)?'read Gmail threads and ':i===4?'read calendar events and ':'')+'send alerts to your own email. One hosted monitor per agent.'
- panel.insertBefore(info,f)
- const button=document.createElement('button')
- button.className='btn'
- button.type='button'
- button.textContent=connected?'Save hosted monitor':profile.email?'Connect Google permissions':'Sign in with Google'
- button.onclick=async()=>{
-  if(!profile.email){location.href='/auth/google';return}
-  if(!connected){location.href='/auth/google?agent='+i;return}
-  if(!f.reportValidity())return
-  button.disabled=true
-  try{
-   await request('save',{agent:i,choice:Number(f.pref.value),detail:f.detail&&!f.detail.disabled?f.detail.value:'',zone:Intl.DateTimeFormat().resolvedOptions().timeZone})
-   await refresh();dashboard()
-  }catch{button.disabled=false;alert('Unable to save. Check the settings and sign in again.')}
- }
- f.querySelector('button').classList.add('outline')
- f.querySelector('button').textContent='Generate manual script'
- f.insertBefore(button,f.querySelector('button'))
+const job=profile.jobs?.find(j=>j.agent===i)
+const prior=draft?.agent===i?draft:job
+if(prior){f.pref.value=String(prior.choice);if(f.detail)f.detail.value=prior.detail||'';f.pref.onchange?.()}
+if(i===0){
+ f.detail.placeholder='sender@example.com'
+ el(f.detail.parentNode,'small','Enter the person you want to hear from. Alerts go to your signed-in Gmail address. Messages you send yourself are excluded.')
 }
+const manual=f.querySelector('button')
+manual.textContent='Generate manual script';manual.type='submit'
 
-f.onsubmit=e=>{
+const manualSubmit=manual
+if(profile.ready){
+ const connected=profile.allowed?.[i]&&!reconnect
+ const info=el(f,'p','Hosted · '+(profile.email?'Alerts to '+profile.email:'Sign in to receive alerts')+'. Checks start immediately, then run roughly every 30 minutes. '+(i===0?'You only get an email when the matching list changes and has results. ':'')+'Requires '+([0,1,3].includes(i)?'Gmail read and ':i===4?'Calendar read and ':'')+'Gmail send access. Google testing is invite-only.','hint')
+ f.insertBefore(info,manual)
+ const button=document.createElement('button')
+ button.className='btn';button.type='submit'
+ button.textContent=!profile.email?'Sign in with Google':connected?(job?'Save and restart':'Start monitoring'):(reconnect?'Reconnect and restart':'Connect Google and start')
+ f.insertBefore(button,manual)
+ manual.className='text manual'
+ const error=el(f,'p','','err');error.role='alert'
+ f.onsubmit=async e=>{
+  e.preventDefault()
+  if(e.submitter===manualSubmit)return script(e)
+  if(button.disabled)return
+  const data={agent:i,choice:+f.pref.value,detail:f.detail&&!f.detail.disabled?f.detail.value.trim():'',zone:Intl.DateTimeFormat().resolvedOptions().timeZone,reconnect}
+  if(i===0&&data.choice===0&&profile.email&&data.detail.toLowerCase()===profile.email.toLowerCase()){
+   error.textContent='Enter the sender you want to track. You already receive alerts at this address. To watch any sender, choose Urgent subject keywords.'
+   f.detail.focus()
+   return
+  }
+  if(!profile.email){remember(data);location.href='/auth/google?resume='+i;return}
+  const label=button.textContent
+  button.disabled=true;button.textContent='Starting…';error.textContent=''
+  try{
+   const result=await request('start',data)
+   if(result.authorize){remember(data);location.href=result.authorize;return}
+   notice=agents[i][0]+' saved. Check the result below.'
+   dlg.close()
+   await refresh()
+   board.scrollIntoView({behavior:'instant'})
+  }catch(ex){button.disabled=false;button.textContent=label;error.textContent=ex.message}
+ }
+}else{
+ f.onsubmit=script
+ action(panel,'Reload hosted setup',()=>location.reload())
+}
+function script(e){
  e.preventDefault()
  const value=f.detail&&!f.detail.disabled?f.detail.value:''
  if(i===2&&!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(?:[/?#]|$)/i.test(value)){f.detail.setCustomValidity('Enter a public https:// address');f.detail.reportValidity();f.detail.oninput=()=>f.detail.setCustomValidity('');return}

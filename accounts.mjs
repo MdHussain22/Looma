@@ -1,6 +1,6 @@
 import {randomBytes,createHash,createCipheriv,createDecipheriv} from 'node:crypto'
 import {neon} from '@neondatabase/serverless'
-import {runChecks} from './monitor.mjs'
+import {runChecks,runOne} from './monitor.mjs'
 const env=process.env
 const base='https://looma-agents.onrender.com',redirect_uri=base+'/auth/callback'
 const client_id=env.GOOGLE_CLIENT_ID,client_secret=env.GOOGLE_CLIENT_SECRET
@@ -27,6 +27,16 @@ async function exchange(params){
 const scope='https://www.googleapis.com/auth/'
 export function needed(i){return [scope+'gmail.send',...([0,1,3].includes(i)?[scope+'gmail.readonly']:i===4?[scope+'calendar.events.readonly']:[])]}
 const cookie=(k,v,t)=>'__Host-'+k+'='+v+'; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age='+t
+const access=async row=>(await exchange({grant_type:'refresh_token',refresh_token:open(row.token,row.uid)})).access_token
+function launch(uid,agent){
+ // The monitor stays due if the instance exits before the first check.
+ void runOne(sql,open,access,uid,agent,false).catch(()=>console.warn('First check deferred'))
+}
+async function save(uid,{agent,choice,detail,zone}){
+ await sql`INSERT INTO looma.monitors AS m(uid,agent,choice,detail,zone) VALUES(${uid},${agent},${choice},${seal(detail,uid)},${zone})
+ ON CONFLICT(uid,agent) DO UPDATE SET choice=excluded.choice,detail=excluded.detail,zone=excluded.zone,active=true,due=now(),checked=null,status='Waiting for first check',fingerprint=CASE WHEN m.choice=excluded.choice THEN m.fingerprint ELSE null END,revision=gen_random_uuid()`
+ launch(uid,agent)
+}
 export async function account(req,res,url){
  const path=url.pathname
  res.setHeader('Cache-Control','no-store');res.setHeader('Referrer-Policy','no-referrer')
@@ -36,21 +46,27 @@ export async function account(req,res,url){
  if(path==='/api/tick'){
   if(req.method!=='POST'||!env.SCHEDULE_SECRET||req.headers.authorization!=='Bearer '+env.SCHEDULE_SECRET)return send(403,{})
   if(!ready)return send(200,{ready:false})
-  const count=await runChecks(sql,open,async row=>(await exchange({grant_type:'refresh_token',refresh_token:open(row.token,row.uid)})).access_token)
+  const count=await runChecks(sql,open,access)
   return send(200,{count})
  }
  if(!ready)return send(503,{ready:false})
  const cookies=Object.fromEntries((req.headers.cookie||'').split('; ').map(x=>x.split('=')))
  const sid=hash(cookies['__Host-session']||'')
  const [user]=cookies['__Host-session']?await sql`SELECT u.uid,u.email,u.scopes,u.token FROM looma.users u JOIN looma.sessions s USING(uid) WHERE s.id=${sid} AND s.expires>now()`:[]
- if(path==='/auth/google'){
-  const raw=url.searchParams.get('agent'),agent=raw===null?-1:Number(raw)
+ function authorize(agent,draft){
+  const resume=url.searchParams.get('resume')
+
   if(agent!==-1&&(!user||!Number.isInteger(agent)||agent<0||agent>5))return fail()
   const state=random(),verifier=random()
   const scopes=agent<0?[]:[...new Set([...needed(agent),...user.scopes.split(' ').filter(x=>x.startsWith(scope))])]
   const params=new URLSearchParams({client_id,redirect_uri,response_type:'code',state,scope:['openid','email',...scopes].join(' '),code_challenge:hash(verifier),code_challenge_method:'S256',...(agent>=0?{access_type:'offline',prompt:'consent',login_hint:user.email}:{prompt:'select_account'})})
-  return go('https://accounts.google.com/o/oauth2/v2/auth?'+params,[cookie('flow',seal(JSON.stringify({state,verifier,agent,uid:user?.uid,time:Date.now()}),'flow'),600)])
+  const dest='https://accounts.google.com/o/oauth2/v2/auth?'+params
+  const flow=cookie('flow',seal(JSON.stringify({state,verifier,agent,uid:user?.uid,time:Date.now(),draft,resume}),'flow'),600)
+  if(!draft)return go(dest,[flow])
+  res.setHeader('Set-Cookie',flow)
+  return send(200,{authorize:dest})
  }
+ if(path==='/auth/google')return authorize(url.searchParams.has('agent')?Number(url.searchParams.get('agent')):-1)
  if(path==='/auth/callback'){
   try{
    const f=JSON.parse(open(cookies['__Host-flow'],'flow')),code=url.searchParams.get('code')
@@ -62,6 +78,10 @@ export async function account(req,res,url){
    if(f.agent>=0){
     if(sub!==user.uid||!t.refresh_token||!needed(f.agent).every(x=>t.scope.split(' ').includes(x)))return fail()
     await sql`UPDATE looma.users SET token=${seal(t.refresh_token,sub)},scopes=${t.scope} WHERE uid=${sub}`
+    if(f.draft){
+     await save(sub,f.draft)
+     return go('/?started='+f.agent,[cookie('flow','',0)])
+    }
     return go('/?setup='+f.agent,[cookie('flow','',0)])
    }
    const session=random()
@@ -69,10 +89,10 @@ export async function account(req,res,url){
     sql`INSERT INTO looma.users(uid,email) VALUES(${sub},${email}) ON CONFLICT(uid) DO UPDATE SET email=excluded.email`,
     sql`DELETE FROM looma.sessions WHERE expires<=now() OR id=${sid}`,
     sql`INSERT INTO looma.sessions(id,uid,expires) VALUES(${hash(session)},${sub},now()+interval '7 days')`])
-   return go('/?dashboard=1',[cookie('flow','',0),cookie('session',session,604800)])
+   return go(/^[0-5]$/.test(f.resume)?'/?resume='+f.resume:'/?dashboard=1',[cookie('flow','',0),cookie('session',session,604800)])
   }catch{return fail()}
  }
- if(path==='/api/me')return send(200,user?{ready:true,email:user.email,allowed:Array.from({length:6},(_,i)=>!!user.token&&needed(i).every(x=>user.scopes.split(' ').includes(x))),jobs:await sql`SELECT agent,choice,active,checked,status FROM looma.monitors WHERE uid=${user.uid} ORDER BY agent`}:{ready:true})
+ if(path==='/api/me')return send(200,user?{ready:true,email:user.email,allowed:Array.from({length:6},(_,i)=>!!user.token&&needed(i).every(x=>user.scopes.split(' ').includes(x))),jobs:(await sql`SELECT agent,choice,active,checked,status,due,detail,zone FROM looma.monitors WHERE uid=${user.uid} ORDER BY agent`).map(j=>({...j,detail:open(j.detail,user.uid)}))}:{ready:true})
  if(!user||req.method!=='POST'||req.headers.origin!==base||req.headers['content-type']!=='application/json')return send(403,{})
  if(path==='/api/logout'||path==='/api/disconnect'){
   if(path==='/api/disconnect'){
@@ -82,17 +102,31 @@ export async function account(req,res,url){
   res.setHeader('Set-Cookie',cookie('session','',0));return send(200,{ok:true})
  }
  let body='';for await(const chunk of req){body+=chunk;if(body.length>3000)return send(413,{})}
- const {agent,choice,detail='',zone}=JSON.parse(body)
+ let data;try{data=JSON.parse(body)}catch{return send(400,{})}
+ const {agent,choice,detail='',zone}=data||{}
  if(!Number.isInteger(agent)||agent<0||agent>5)return send(400,{})
  if(path==='/api/remove'){await sql`DELETE FROM looma.monitors WHERE uid=${user.uid} AND agent=${agent}`;return send(200,{ok:true})}
- if(path!=='/api/save'||!user.token||!needed(agent).every(x=>user.scopes.split(' ').includes(x)))return send(403,{})
+ const allowed=user.token&&needed(agent).every(x=>user.scopes.split(' ').includes(x))
+ if(path==='/api/toggle'&&typeof data.active==='boolean'){
+  await sql`UPDATE looma.monitors SET active=${data.active},revision=gen_random_uuid(),due=now(),status=CASE WHEN ${data.active} THEN 'Waiting for next check' ELSE 'Paused' END WHERE uid=${user.uid} AND agent=${agent}`
+  if(data.active)launch(user.uid,agent)
+  return send(200,{ok:true})
+ }
+ if(path==='/api/check'&&allowed){
+  const ran=await runOne(sql,open,access,user.uid,agent,true)
+  return send(ran?200:429,{ok:ran})
+ }
+ if(path!=='/api/start'&&!(path==='/api/save'&&allowed))return send(403,{})
  if(!Number.isInteger(choice)||choice<0||choice>2||typeof detail!=='string'||detail.length>500||typeof zone!=='string'||zone.length>80)return send(400,{})
  try{
   new Intl.DateTimeFormat('en',{timeZone:zone})
+  if(agent===0&&choice===0&&detail.toLowerCase()===user.email.toLowerCase())throw Error()
   if(agent===0&&choice===0&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(detail))throw Error()
-  if(agent===2){const u=new URL(detail);if(u.protocol!=='https:'||u.port||u.username||u.password||choice!==0)throw Error()}
-  if(agent===5&&new Date(detail).toISOString().slice(0,10)!==detail)throw Error()
+  if(agent===2){const u=new URL(detail);if(!/^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(u.hostname)||u.protocol!=='https:'||u.port||u.username||u.password||choice!==0)throw Error()}
+  if(agent===5&&(new Date(detail).toISOString().slice(0,10)!==detail||detail<new Date().toLocaleDateString('sv-SE',{timeZone:zone})))throw Error()
  }catch{return send(400,{})}
- await sql`INSERT INTO looma.monitors(uid,agent,choice,detail,zone) VALUES(${user.uid},${agent},${choice},${seal(detail,user.uid)},${zone}) ON CONFLICT(uid,agent) DO UPDATE SET choice=excluded.choice,detail=excluded.detail,zone=excluded.zone,active=true,due=now(),checked=null,status='Waiting for first check',fingerprint=null,revision=gen_random_uuid()`
+ const draft={agent,choice,detail:agent===2||agent===5||(agent===0&&choice===0)?detail:'',zone}
+ if(!allowed||data.reconnect===true)return authorize(agent,draft)
+ await save(user.uid,draft)
  return send(200,{ok:true})
 }

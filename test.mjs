@@ -49,3 +49,59 @@ try{
  const result=await scan({agent:0,choice:2,zone:'UTC'},'','test')
  assert.match(result[1],/URGENT/)
 }finally{globalThis.fetch=original}
+
+// Hosted flow: simulate Neon and Google without using deployment secrets or real mail.
+import {readFile} from 'node:fs/promises'
+const source=await readFile(new URL('./accounts.mjs',import.meta.url),'utf8')
+const isolated=source.replace("import {neon} from '@neondatabase/serverless'","const neon=()=>(...a)=>globalThis.fakeDb(...a)")
+ .replace("'./monitor.mjs'",JSON.stringify(new URL('./monitor.mjs',import.meta.url).href))
+ .replace("const env=process.env","const env={ACCOUNT_DATABASE_URL:'mock',LOOMA_SECRET:'local-test',GOOGLE_CLIENT_ID:'test',GOOGLE_CLIENT_SECRET:'test'}")
+const mock=await import('data:text/javascript;base64,'+Buffer.from(isolated).toString('base64'))
+let live,delivered=0,checked=0
+const tester={uid:'test',email:'test@example.com',scopes:'',token:null}
+globalThis.fakeDb=async (parts,...args)=>{
+ const q=parts.join('?')
+ if(q.includes('JOIN looma.sessions'))return [tester]
+ if(q.startsWith('UPDATE looma.users')){tester.token=args[0];tester.scopes=args[1];return []}
+ if(q.startsWith('INSERT INTO looma.monitors')){
+  live={uid:args[0],agent:args[1],choice:args[2],detail:args[3],zone:args[4],active:true}
+  return []
+ }
+ if(q.includes('RETURNING m.*'))return [{...live,...tester}]
+ if(q.includes('SELECT 1 FROM'))return [1]
+ if(q.includes('SET checked=')){checked++;live.status=args[0];live.fingerprint=args[1];return []}
+ if(q.includes('ORDER BY agent'))return [live]
+ throw Error('unexpected SQL')
+}
+const base='https://looma-agents.onrender.com'
+async function endpoint(path,data,cookie=''){
+ const req={method:data?'POST':'GET',headers:{cookie:'__Host-session=mock; '+cookie,origin:base,'content-type':'application/json'},async *[Symbol.asyncIterator](){yield JSON.stringify(data)}}
+ const res={setHeader(k,v){this[k]=v},writeHead(status,h){this.status=status;Object.assign(this,h)},end(v){if(v)this.data=JSON.parse(v)}}
+ await mock.account(req,res,new URL(path,base))
+ return res
+}
+try{
+ globalThis.fetch=async url=>{
+  if(url.includes('/token'))return Response.json({access_token:'mock',refresh_token:'fake',scope:needed(0).join(' ')})
+  if(url.includes('/userinfo'))return Response.json({sub:'test',email:tester.email,email_verified:true})
+  if(url.includes('threads?'))return Response.json({threads:[{id:'1'}]})
+  if(url.includes('threads/'))return Response.json({messages:[{id:'m1',labelIds:['INBOX','UNREAD'],payload:{headers:[{name:'From',value:'Sam <sender@example.com>'}]}}]})
+  if(url.includes('messages/send')){delivered++;return Response.json({})}
+  throw Error('Unexpected request')
+ }
+ const rule={agent:0,choice:0,detail:'sender@example.com',zone:'Asia/Kolkata'}
+ assert.equal((await endpoint('/api/start',{...rule,detail:''})).status,400)
+ const first=await endpoint('/api/start',rule)
+ const state=new URL(first.data.authorize).searchParams.get('state')
+ const flow=first['Set-Cookie'].split(';')[0]
+ assert.equal((await endpoint('/auth/callback?code=test&state=bad',null,flow)).Location,'/?auth=retry')
+ assert.equal(live,undefined)
+ assert.equal((await endpoint('/auth/callback?code=test&state='+state,null,flow)).Location,'/?started=0')
+ await new Promise(resolve=>setImmediate(resolve))
+ assert.equal(checked,1);assert.equal(delivered,1)
+ assert.equal(live.status,'Alert sent')
+ assert.equal((await endpoint('/api/me')).data.jobs[0].detail,rule.detail)
+ await endpoint('/api/check',{agent:0})
+ assert.equal(checked,2);assert.equal(delivered,1)
+ console.log('Hosted consent, first check, dashboard and duplicate suppression passed')
+}finally{globalThis.fetch=original;delete globalThis.fakeDb}

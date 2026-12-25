@@ -2,7 +2,7 @@ import {lookup} from 'node:dns/promises'
 import https from 'node:https'
 import {createHash} from 'node:crypto'
 import ipaddr from 'ipaddr.js'
-import {settings} from './settings.mjs'
+
 const digest=x=>createHash('sha256').update(x).digest('hex')
 export async function page(value){
  const url=new URL(value)
@@ -21,7 +21,10 @@ export async function page(value){
 const gmail='https://gmail.googleapis.com/gmail/v1/users/me/'
 async function api(token,url,body){
  const r=await fetch(url,{headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},...(body?{method:'POST',body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(10000)})
- if(!r.ok)throw Error()
+ if(!r.ok){
+  const reason=(await r.json().catch(()=>({}))).error?.errors?.[0]?.reason
+  throw Error(reason==='accessNotConfigured'?'disabled':r.status===401||r.status===403?'permission':r.status===429?'quota':'google')
+ }
  return r.json()
 }
 export function reminder(date,day,choice){
@@ -63,13 +66,15 @@ export async function scan(row,value,token,now=new Date()){
  }
  return [i===3?day:ids.sort().join(','),lines.join('\n')||(i===3?'No unread threads.':'')]
 }
-async function check(sql,row,open,getToken,periods){
+async function check(sql,row,open,getToken){
  let fingerprint=row.fingerprint,status='Checked · no new alerts'
  try{
-  const token=await getToken(row)
+  const token=await getToken(row).catch(()=>{throw Error('refresh')})
   const result=await scan(row,open(row.detail,row.uid),token)
   if(result){
    const [key,body]=result
+   if(row.agent===2&&!fingerprint)status='First snapshot saved'
+   if(row.agent===0&&!body)status='Checked · no matching unread messages'
    if(digest(key)!==fingerprint&&body){
     const [live]=await sql`SELECT 1 FROM looma.monitors WHERE revision=${row.revision} AND active`
     if(!live)return
@@ -80,15 +85,26 @@ async function check(sql,row,open,getToken,periods){
    }
    fingerprint=digest(key)
   }
- }catch{status='Check failed · review access or settings'}
- await sql`UPDATE looma.monitors SET checked=now(),status=${status},fingerprint=${fingerprint},due=${row.started}::timestamptz + make_interval(mins=>${periods?.[row.agent]||30}) WHERE revision=${row.revision}`
+ }catch(e){
+  status='Check failed · '+({refresh:'Reconnect Google or retry',permission:'Review Google permissions and API access',disabled:'Google API disabled in Cloud Console',quota:'Google limit reached, retry later',google:'Google request failed, retry later'}[e.message]||(row.agent===2?'Check the public page URL':'Review settings or retry'))
+ }
+ await sql`UPDATE looma.monitors SET checked=now(),status=${status},fingerprint=${fingerprint},due=date_bin(interval '30 minutes',now(),timestamptz '2000-01-01 00:00:00+00') + interval '30 minutes' WHERE revision=${row.revision}`
+}
+export async function runOne(sql,open,getToken,uid,agent,manual){
+ const [row]=await sql`UPDATE looma.monitors m SET due=now()+interval '15 minutes',status='Checking now'
+ FROM looma.users u WHERE m.uid=u.uid AND m.uid=${uid} AND m.agent=${agent} AND m.active
+ AND (m.due<=now() OR (${manual} AND m.status<>'Checking now' AND (m.checked IS NULL OR m.checked<now()-interval '1 minute')))
+ RETURNING m.*,u.email,u.token`
+ if(!row)return false
+ await check(sql,row,open,getToken)
+ return true
 }
 export async function runChecks(sql,open,getToken){
  const rows=await sql`WITH picked AS (SELECT revision FROM looma.monitors WHERE active AND due<=now() ORDER BY due LIMIT 24 FOR UPDATE SKIP LOCKED)
- UPDATE looma.monitors m SET due=now()+interval '15 minutes' FROM picked p,looma.users u WHERE m.revision=p.revision AND m.uid=u.uid RETURNING m.*,u.email,u.token,now() AS started`
+ UPDATE looma.monitors m SET due=now()+interval '15 minutes',status='Checking now' FROM picked p,looma.users u WHERE m.revision=p.revision AND m.uid=u.uid RETURNING m.*,u.email,u.token,now() AS started`
  if(rows.length){
-  const periods=await settings()
-  for(let n=0;n<rows.length;n+=4)await Promise.all(rows.slice(n,n+4).map(row=>check(sql,row,open,getToken,periods)))
+
+  for(let n=0;n<rows.length;n+=4)await Promise.all(rows.slice(n,n+4).map(row=>check(sql,row,open,getToken)))
  }
  console.info('Scheduled monitors processed:',rows.length)
  return rows.length
