@@ -20,14 +20,16 @@ section.wrap{padding-block:74px}h2{font-size:clamp(34px,3.4vw,50px);letter-spaci
 @media(max-width:520px){.job,.empty{padding:16px}.bar{gap:12px}#board .btn{margin:4px 8px 12px 0}#board h2{font-size:25px}.job h3{font-size:18px}.job .icon{width:32px;height:32px}dialog{padding:18px}}
 #board .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.metrics div{padding:18px 20px;background:#f5f3ff;border-radius:16px;color:#4935ad}.metrics b{display:block;font-size:30px;margin-top:7px}.quick button{border:1px solid #e3def6;border-radius:22px;padding:10px 15px;font-size:14px}.quick button:hover{background:#f6f4ff}.entry{border-bottom:1px solid #e7e5ee;padding:18px 0;overflow-wrap:anywhere}.entry h3{margin:6px 0;font-size:18px}.entry p{white-space:pre-wrap;margin-top:8px}.entry small,.prefs small{display:block;color:#625b75;line-height:1.5;margin-top:6px}.entry .bar{margin-top:12px}.prefs{margin-bottom:12px}.prefs .bar{font-size:13px}.prefs input{font-size:16px}
 @media(max-width:520px){.metrics div{min-width:0;padding:12px 8px}.metrics small{font-size:11px}.quick{gap:7px}.quick button{font-size:13px;padding:8px 11px}}
+.card.public{order:-1}.public .pill{background:#e3f9ef}#cards .pill{align-self:flex-start}.empty .btn{margin-bottom:10px}.empty .text{padding:10px 0}
+@media(max-width:450px){.hero .row{flex-wrap:wrap}.hero .row .btn{font-size:13px;padding:13px}}
 </style>
 <header class=wrap><a class=brand href="#"><span class=logo><i></i><i></i><i></i></span>Looma</a><nav><a href="#agents">Agents</a><a href="#how">How it works</a><a href="#pricing">Free access</a><a href="#faq">FAQ</a></nav><button class=btn id=accountBtn>Get started</button></header>
-<main><section class=wrap id=board hidden></section><div class=hero><div class=wrap><div class=copy><div class=tag>✦ &nbsp;FREE PERSONAL AGENTS</div><h1>Stay in the loop.<br><span>Go offline.</span></h1><p>Personal agents watch your inbox, track follow-ups and flag important updates while you’re away from your screen.</p><div class=row><a href="#agents" class=btn>Explore agents</a><button class="btn outline" onclick="demo(0)"><svg width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M3 1L15 8L3 15Z"/></svg>See demo</button></div></div>
+<main><section class=wrap id=board hidden></section><div class=hero><div class=wrap><div class=copy><div class=tag>✦ &nbsp;FREE PERSONAL AGENTS</div><h1>Stay in the loop.<br><span>Go offline.</span></h1><p>Watch websites, track applications and get deadline reminders. Join with Google for free. No invitation or inbox access needed to get started.</p><div class=row><a href="/auth/google" class=btn>Join with Google</a><button class="btn outline" onclick="demo(2)"><svg width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M3 1L15 8L3 15Z"/></svg>See demo</button></div></div>
 <div class=art aria-hidden=true><div class=orbit></div><div class="orbit b"></div><canvas width=900 height=900></canvas><span class=spark>✦</span><span class="spark s">✦</span><span class="spark t">✦</span></div></div></div>
-<section class=wrap id=agents><h2>Meet your agents</h2><p>Choose the tasks you’d like to hand off.</p><div class=grid id=cards></div></section>
-<div class=band><section class=wrap id=how><h2>How it works</h2><div class=grid><div><h3>Pick an agent</h3><p>Try a sample alert and choose what you’d like to track.</p></div><div><h3>Set up agent</h3><p>Select your rule. For Inbox Watcher, enter the sender you want to track.</p></div><div><h3>Start monitoring</h3><p>Start the agent and review Google permissions. My agents shows the result even when nothing matches.</p></div></div></section></div>
-<section class="wrap line" id=pricing><div><h2>All six agents are free</h2><p>Choose as many agents as you like. No subscription or payment details required.</p></div><button class=btn onclick="setup(0)">Set up an agent</button></section>
-<div class=band><section class=wrap id=faq><h2>Frequently asked questions</h2><details open><summary>Can I start monitoring today?</summary><p>Hosted monitoring is available to approved Google testers. Choose a rule, start monitoring and check My agents for results. Manual scripts are installed separately. Demos use examples. Timing depends on Google quotas and availability.</p></details><details><summary>What information do you collect?</summary><p>Manual scripts run in your Google account. Hosted mode stores your Google ID, email, encrypted refresh token and monitoring preferences in Neon. It processes message metadata or calendar events. Alert previews and page samples are encrypted. Check history and alerts are cleared after 30 days by scheduled cleanup. Optional browser push stores an encrypted subscription. Update Radar requests your selected public page. Delete your account under My agents to clear hosted data.</p></details><details><summary>How do I manage multiple agents?</summary><p>Use My agents for hosted monitors. For manual scripts, create one project per agent. Run stopLooma in that project to disable its checks. Review permissions in your Google account.</p></details></section></div></main>
+<section class=wrap id=agents><h2>Meet your agents</h2><p>Start with Update Radar or Renewal Reminder. Choose in-app alerts to skip Gmail permissions.</p><div class=grid id=cards></div></section>
+<div class=band><section class=wrap id=how><h2>How it works</h2><div class=grid><div><h3>Pick an agent</h3><p>Try a sample alert and choose what you’d like to track.</p></div><div><h3>Set up agent</h3><p>Select your rule. For Update Radar, paste a public page link and pick keywords.</p></div><div><h3>Start monitoring</h3><p>Start the agent and review Google permissions. My agents shows the result even when nothing matches.</p></div></div></section></div>
+<section class="wrap line" id=pricing><div><h2>All six agents are free</h2><p>Website and deadline alerts are open to everyone. Gmail and Calendar features are in private testing.</p></div><button class=btn onclick="setup(2)">Watch a page</button></section>
+<div class=band><section class=wrap id=faq><h2>Frequently asked questions</h2><details open><summary>Can I start monitoring today?</summary><p>Sign in with Google to track applications and get in-app or browser alerts for websites and deadlines. Only invited test accounts can connect Gmail or Calendar during testing. Manual scripts are installed separately. Demos use examples. Timing depends on Google quotas and availability.</p></details><details><summary>What information do you collect?</summary><p>Manual scripts run in your Google account. Hosted mode stores your Google ID, email, encrypted refresh token and monitoring preferences in Neon. It processes message metadata or calendar events. Alert previews and page samples are encrypted. Check history and alerts are cleared after 30 days by scheduled cleanup. Optional browser push stores an encrypted subscription. Update Radar requests your selected public page. Delete your account under My agents to clear hosted data.</p></details><details><summary>How do I manage multiple agents?</summary><p>Use My agents for hosted monitors. For manual scripts, create one project per agent. Run stopLooma in that project to disable its checks. Review permissions in your Google account.</p></details></section></div></main>
 <footer class=wrap><strong>Looma</strong><a href="#">Back to top</a></footer>
 <dialog><div class=line><strong id=mode></strong><button id=close aria-label="Close" onclick="dlg.close()">×</button></div><div id=panel></div></dialog>
 <script>
@@ -35,7 +37,8 @@ const periods=/*intervals*/[30,30,30,30,30,30];const agents=${JSON.stringify(age
 const paths=['M2 5H22V19H2Z M2 6L12 13L22 6','M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 6V12L16 14','M21 9A10 10 0 1 1 15 3 M17 12A5 5 0 1 1 12 7 M12 12L21 3','M17 12A5 5 0 1 1 7 12A5 5 0 1 1 17 12M12 1V4M12 20V23M1 12H4M20 12H23M4 4L6 6M18 18L20 20M4 20L6 18M18 6L20 4','M3 5H21V21H3Z M3 10H21M8 3V7M16 3V7','M4 17Q6 14 6 9A6 6 0 0 1 18 9Q18 14 20 17ZM10 20Q12 23 14 20']
 function icon(i){return '<span class="icon c'+i+'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg></span>'}
 agents.forEach(([name,desc],i)=>{
-cards.innerHTML+='<article class=card>'+icon(i)+'<h3>'+name+'</h3><p>'+desc+'</p><button onclick="demo('+i+')">Try demo</button><button class="btn outline" onclick="setup('+i+')">Set up agent</button></article>'
+const available=[2,5].includes(i)
+cards.innerHTML+='<article class="card'+(available?' public':'')+'">'+icon(i)+'<span class="pill '+(available?'':'warn')+'">'+(available?'Open to everyone':'Google testing · Invite only')+'</span>'+'<h3>'+name+'</h3><p>'+desc+'</p><button onclick="demo('+i+')">Try demo</button><button class="btn outline" onclick="setup('+i+')">Set up agent</button></article>'
 if(i<3)document.querySelector('.art').insertAdjacentHTML('beforeend','<div class="note n'+i+'">'+icon(i)+'<div><b>'+['Urgent email','Follow-up due','Update found'][i]+'</b><small>'+['Client proposal','Today, 2 PM','New job listing'][i]+'</small></div></div>')
 })
 function picker(i,fn){return '<label>Agent<select onchange="'+fn+'(+this.value)">'+agents.map((a,j)=>'<option value="'+j+'" '+(i===j?'selected':'')+'>'+a[0]+'</option>').join('')+'</select></label>'}
@@ -218,6 +221,11 @@ function toolsBar(jobs){
  action(links,'Applications',()=>applications())
  action(links,'Watch a page',()=>setup(2))
  action(links,'Add deadline',()=>setup(5))
+ action(links,'Copy invite link',async()=>{
+  const link=location.origin+'/'
+  try{await navigator.clipboard.writeText(link);notice='Link copied. Anyone with a Google account can join for website alerts, deadlines and applications.';renderBoard()}
+  catch{prompt('Copy this public link',link)}
+ })
  if(jobs.some(j=>j.active&&!enabled(j)||j.status.includes('reconnect Google')||j.status.includes('Reconnect Google')))el(board,'div','Google needs attention. Use Reconnect on the affected rule.','notice warn')
  else if(jobs.some(j=>j.mail||![2,5].includes(j.agent))&&(!profile.linked||Date.now()-Date.parse(profile.linked)>6*86400000))el(board,'div','Google test access can expire after a week. If checks fail, reconnect from the rule.','notice warn')
 }
@@ -236,9 +244,11 @@ function renderBoard(){
  if(notice)el(board,'div',notice,'notice')
  if(!jobs.length){
   const empty=el(board,'div','','empty')
-  el(empty,'h3',profile.allowed.some(Boolean)?'Google connected · No agents running':'No agents running yet')
-  el(empty,'p','Choose a rule and start monitoring. Approving Google access alone does not create a rule.')
-  action(empty,'Set up Inbox Watcher',()=>setup(0),'btn')
+  el(empty,'h3','Choose your first task')
+  el(empty,'p','Your account is ready. Start with in-app alerts or track applications without connecting Gmail.')
+  action(empty,'Watch a website',()=>setup(2),'btn')
+  action(empty,'Set a reminder',()=>setup(5),'btn')
+  action(empty,'Track applications',()=>applications(),'btn')
   action(empty,'Browse all agents',()=>location.hash='agents')
  }
  const list=el(board,'div','','jobs')
@@ -306,8 +316,10 @@ async function init(){
  if(location.search)history.replaceState(null,'','/')
  if(params.has('auth')){
   const d=restore()
-  openPanel('Google connection incomplete','<p>Check that you’re an approved tester, use the same account and review the permissions. Check My agents before retrying.</p>')
-  action(panel,'Retry setup',()=>setup(d?.agent??0,d),'btn')
+  openPanel('Google connection incomplete','<p>Basic sign-in is open. Gmail and Calendar permissions need a tester invitation. You can still use website and deadline alerts without them.</p>')
+  if(!profile.email)action(panel,'Sign in with Google',()=>location.href='/auth/google','btn')
+  action(panel,'Watch a website',()=>setup(2),'btn outline')
+  if(d)action(panel,'Retry setup',()=>setup(d.agent,d),'btn')
  }else if(profile.email){
   const v=params.get('resume')??params.get('setup')
   if(/^[0-5]$/.test(v))setup(+v,restore())
@@ -359,7 +371,7 @@ if(i===2){
 }
 const delivery=el(el(hosted,'label','Hosted delivery'),'select','')
 for(const [key,name] of [['app','In-app + enabled browser alerts'],['mail','Also send email to my Gmail']]){
- const o=el(delivery,'option',name);o.value=key
+ const o=el(delivery,'option',key==='mail'?'Also send email · Testers only':name);o.value=key
 }
 delivery.value=(prior?.mail??![2,5].includes(i))?'mail':'app'
 const manual=f.querySelector('button')
@@ -369,6 +381,8 @@ const manualSubmit=manual
 if(profile.ready){
  f.insertBefore(hosted,manual)
  const info=el(f,'p','','hint')
+ const alternate=action(f,'No invite? Watch a website instead',()=>setup(2))
+ f.insertBefore(alternate,manual)
  f.insertBefore(info,manual)
  const button=document.createElement('button')
  button.className='btn';button.type='submit'
@@ -376,9 +390,10 @@ if(profile.ready){
   const mail=delivery.value==='mail'
   const basic=[2,5].includes(i)&&!mail
   const connected=basic||((mail?profile.allowed:profile.basic)?.[i]&&!reconnect)
+  alternate.hidden=basic||connected||[2,5].includes(i)
   info.textContent='Checks start now and repeat about every 30 minutes. '+(basic?'Basic sign-in only. No Gmail permission needed.':'Google testers only. Requires '+[([0,1,3].includes(i)?'Gmail read':i===4?'Calendar read':''),mail?'Gmail send':''].filter(Boolean).join(' and ')+'.')
   button.disabled=slot===undefined
-  button.textContent=button.disabled?'Five rules saved · Edit an existing rule':!profile.email?'Sign in with Google':connected?(job?'Save and restart':'Start monitoring'):(reconnect?'Reconnect and restart':'Connect Google and start')
+  button.textContent=button.disabled?'Five rules saved · Edit an existing rule':!profile.email?(basic?'Sign in with Google':'Tester sign-in'):connected?(job?'Save and restart':'Start monitoring'):(reconnect?'Reconnect and restart':'Connect Google and start')
  }
  delivery.onchange=explain;explain()
  f.insertBefore(button,manual)

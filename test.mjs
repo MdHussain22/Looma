@@ -76,7 +76,7 @@ globalThis.fakeDb=async (parts,...args)=>{
 }
 const base='https://looma-agents.onrender.com'
 async function endpoint(path,data,cookie=''){
- const req={method:data?'POST':'GET',headers:{cookie:'__Host-session=mock; '+cookie,origin:base,'content-type':'application/json'},async *[Symbol.asyncIterator](){yield JSON.stringify(data)}}
+ const req={method:data?'POST':'GET',headers:{cookie:path==='/auth/google'?'':'__Host-session=mock; '+cookie,origin:base,'content-type':'application/json'},async *[Symbol.asyncIterator](){yield JSON.stringify(data)}}
  const res={setHeader(k,v){this[k]=v},writeHead(status,h){this.status=status;Object.assign(this,h)},end(v){if(v)this.data=JSON.parse(v)}}
  await mock.account(req,res,new URL(path,base))
  return res
@@ -139,3 +139,8 @@ try{
  assert.match(preview,/24 hours: 2/)
 }finally{globalThis.fetch=original}
 console.log('Daily Brief with application deadlines passed')
+const signIn=await endpoint('/auth/google')
+assert.equal(new URL(signIn.Location).searchParams.get('scope'),'openid email')
+assert.match(page,/Join with Google/)
+assert.ok(!page.includes('Hosted monitoring is available to approved Google testers'))
+console.log('Basic sign-in excludes Gmail and Calendar permissions')
