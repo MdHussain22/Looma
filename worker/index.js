@@ -2,13 +2,13 @@ const agents=[
 ['Inbox Watcher','Flags urgent emails from people you care about and filters out routine noise.','mail','A client moved tomorrow’s deadline to 4 PM.','Important senders','Deadline changes','Urgent subject keywords'],
 ['Follow-up Tracker','Keeps track of unanswered threads and reminds you when it’s time to follow up.','clock','Your proposal to Mira has been waiting for a reply for 3 days.','After 24 hours','After 3 days','After a week'],
 ['Update Radar','Checks public pages for changes to job listings, prices and availability.','radar','A remote developer role just opened on your watchlist.','Any page text change'],
-['Daily Brief','Collects unread Gmail subject lines in one daily email.','sun','Two client replies, one invoice due today and a meeting at noon.','8 AM','1 PM','6 PM'],
+['Daily Brief','Combines unread subjects, recent alerts and upcoming application dates.','sun','Two client replies, one invoice due today and a meeting at noon.','8 AM','1 PM','6 PM'],
 ['Calendar Guard','Spots overlapping meetings on your primary Google Calendar.','calendar','Your 2 PM design review overlaps with the team check-in.','Next 24 hours','Next 3 days','Next week'],
 ['Renewal Reminder','Reminds you by email before a renewal date you choose.','bell','Your design subscription renews in three days.','One day ahead','Three days ahead','One week ahead']]
 export default {async fetch(req,env){
 const path=new URL(req.url).pathname
 if(path!=='/')return new Response(null,{status:404})
-return new Response(html.replace("/*intervals*/[30,30,30,30,30,30]",JSON.stringify(env?.periods??Array(6).fill(30))),{headers:{'Content-Type':'text/html;charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}})
+return new Response(html.replace("/*intervals*/[30,30,30,30,30,30]",JSON.stringify(env?.periods??Array(6).fill(30))),{headers:{'Content-Type':'text/html;charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; connect-src 'self'; worker-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}})
 }}
 const html=String.raw`<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Looma | 24/7 personal agents</title>
 <style>
@@ -18,6 +18,8 @@ section.wrap{padding-block:74px}h2{font-size:clamp(34px,3.4vw,50px);letter-spaci
 @media(max-width:660px){header{height:70px}nav{display:none}.grid{grid-template-columns:1fr}.btn{padding:15px;font-size:14px}.row{gap:8px}.copy p{font-size:17px}h1{font-size:clamp(41px,11.4vw,60px)}.art{margin-top:22px}.note{font-size:12px;padding:9px;gap:6px;border-radius:12px}.note small{font-size:11px}.note .icon{width:28px;height:28px}.note svg{width:18px}.n0{left:-5%}.n1{right:-6%;top:25%}.n2{left:0;bottom:2%}.hero .wrap{padding-bottom:22px}section.wrap{padding-block:46px}.line:not(dialog .line){align-items:start;flex-direction:column}.spark{font-size:28px}.brand{font-size:23px}}
 #board{padding:26px 0 34px;overflow-wrap:anywhere}#board h2,#board h3{margin:0 auto 0 0}#board h2{font-size:34px}#board p,.hint{font-size:15px;margin:12px 0;line-height:1.5}.bar{display:flex;align-items:center;flex-wrap:wrap;gap:14px}.jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));gap:16px;margin:20px 0}.job,.empty{padding:22px;border:1px solid #ded9ee;border-radius:20px;background:white;box-shadow:0 6px 20px #36257008}.empty{background:#f7f5ff;margin-top:16px}.job h3{font-size:20px}.pill,.notice{background:#dcf8ed;color:#146449;font-size:13px;font-weight:bold;padding:7px 12px;border-radius:18px}.notice{margin-top:16px;border-radius:12px;padding:14px}.warn{background:#fff1da;color:#854000}.job strong{display:block;margin:16px 0 8px}.job small,label small{display:block;color:#635e75;line-height:1.55;margin-top:5px}.actions{padding-top:14px;margin-top:14px;border-top:1px solid #eeeaf7;font-size:14px}.remove{color:#873a46;font-size:14px;margin-left:auto}#board>.remove{display:block;margin-top:20px}#board .btn{display:inline-flex;margin-right:16px;padding:13px 20px}.manual{display:block;margin:18px auto 0}.hint{background:#f5f3ff;border-radius:12px;padding:14px;margin-top:18px}.err{color:#982039;margin-top:10px}button:disabled{opacity:.55;cursor:wait}dialog{width:min(490px,94%);padding:24px}dialog .line{margin-bottom:10px}dialog form+p{font-size:13px;margin-top:8px;text-align:center}body:has(#board:not([hidden])) .hero{display:none}
 @media(max-width:520px){.job,.empty{padding:16px}.bar{gap:12px}#board .btn{margin:4px 8px 12px 0}#board h2{font-size:25px}.job h3{font-size:18px}.job .icon{width:32px;height:32px}dialog{padding:18px}}
+#board .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.metrics div{padding:18px 20px;background:#f5f3ff;border-radius:16px;color:#4935ad}.metrics b{display:block;font-size:30px;margin-top:7px}.quick button{border:1px solid #e3def6;border-radius:22px;padding:10px 15px;font-size:14px}.quick button:hover{background:#f6f4ff}.entry{border-bottom:1px solid #e7e5ee;padding:18px 0;overflow-wrap:anywhere}.entry h3{margin:6px 0;font-size:18px}.entry p{white-space:pre-wrap;margin-top:8px}.entry small,.prefs small{display:block;color:#625b75;line-height:1.5;margin-top:6px}.entry .bar{margin-top:12px}.prefs{margin-bottom:12px}.prefs .bar{font-size:13px}.prefs input{font-size:16px}
+@media(max-width:520px){.metrics div{min-width:0;padding:12px 8px}.metrics small{font-size:11px}.quick{gap:7px}.quick button{font-size:13px;padding:8px 11px}}
 </style>
 <header class=wrap><a class=brand href="#"><span class=logo><i></i><i></i><i></i></span>Looma</a><nav><a href="#agents">Agents</a><a href="#how">How it works</a><a href="#pricing">Free access</a><a href="#faq">FAQ</a></nav><button class=btn id=accountBtn>Get started</button></header>
 <main><section class=wrap id=board hidden></section><div class=hero><div class=wrap><div class=copy><div class=tag>✦ &nbsp;FREE PERSONAL AGENTS</div><h1>Stay in the loop.<br><span>Go offline.</span></h1><p>Personal agents watch your inbox, track follow-ups and flag important updates while you’re away from your screen.</p><div class=row><a href="#agents" class=btn>Explore agents</a><button class="btn outline" onclick="demo(0)"><svg width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M3 1L15 8L3 15Z"/></svg>See demo</button></div></div>
@@ -25,7 +27,7 @@ section.wrap{padding-block:74px}h2{font-size:clamp(34px,3.4vw,50px);letter-spaci
 <section class=wrap id=agents><h2>Meet your agents</h2><p>Choose the tasks you’d like to hand off.</p><div class=grid id=cards></div></section>
 <div class=band><section class=wrap id=how><h2>How it works</h2><div class=grid><div><h3>Pick an agent</h3><p>Try a sample alert and choose what you’d like to track.</p></div><div><h3>Set up agent</h3><p>Select your rule. For Inbox Watcher, enter the sender you want to track.</p></div><div><h3>Start monitoring</h3><p>Start the agent and review Google permissions. My agents shows the result even when nothing matches.</p></div></div></section></div>
 <section class="wrap line" id=pricing><div><h2>All six agents are free</h2><p>Choose as many agents as you like. No subscription or payment details required.</p></div><button class=btn onclick="setup(0)">Set up an agent</button></section>
-<div class=band><section class=wrap id=faq><h2>Frequently asked questions</h2><details open><summary>Can I start monitoring today?</summary><p>Hosted monitoring is available to approved Google testers. Choose a rule, start monitoring and check My agents for results. Manual scripts are installed separately. Demos use examples. Timing depends on Google quotas and availability.</p></details><details><summary>What information do you collect?</summary><p>Manual scripts run in your Google account. Hosted mode stores your Google ID, email, encrypted refresh token and monitoring preferences in Neon. It processes message metadata or calendar events for alerts and stores a change fingerprint and check status. Update Radar requests your selected public page. Delete your account under My agents to clear hosted data.</p></details><details><summary>How do I manage multiple agents?</summary><p>Use My agents for hosted monitors. For manual scripts, create one project per agent. Run stopLooma in that project to disable its checks. Review permissions in your Google account.</p></details></section></div></main>
+<div class=band><section class=wrap id=faq><h2>Frequently asked questions</h2><details open><summary>Can I start monitoring today?</summary><p>Hosted monitoring is available to approved Google testers. Choose a rule, start monitoring and check My agents for results. Manual scripts are installed separately. Demos use examples. Timing depends on Google quotas and availability.</p></details><details><summary>What information do you collect?</summary><p>Manual scripts run in your Google account. Hosted mode stores your Google ID, email, encrypted refresh token and monitoring preferences in Neon. It processes message metadata or calendar events. Alert previews and page samples are encrypted. Check history and alerts are cleared after 30 days by scheduled cleanup. Optional browser push stores an encrypted subscription. Update Radar requests your selected public page. Delete your account under My agents to clear hosted data.</p></details><details><summary>How do I manage multiple agents?</summary><p>Use My agents for hosted monitors. For manual scripts, create one project per agent. Run stopLooma in that project to disable its checks. Review permissions in your Google account.</p></details></section></div></main>
 <footer class=wrap><strong>Looma</strong><a href="#">Back to top</a></footer>
 <dialog><div class=line><strong id=mode></strong><button id=close aria-label="Close" onclick="dlg.close()">×</button></div><div id=panel></div></dialog>
 <script>
@@ -109,7 +111,7 @@ let profile={loading:true},poll,version=0,notice=''
 const accountBtn=document.querySelector('#accountBtn'),board=document.querySelector('#board')
 async function request(path,data){
  const r=await fetch('/api/'+path,{cache:'no-store',signal:AbortSignal.timeout(90000),...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})})
- if(!r.ok)throw Error(r.status===429?'Already checking or recently checked. Try again in a minute.':r.status===403?'Session or access expired. Reload and reconnect Google.':r.status===400?'Check the address, URL or date and try again.':'Request failed. Refresh to see the latest status.')
+ if(!r.ok)throw Error(r.status===409?'Rule changed or limit reached. Refresh and try again.':r.status===429?'Already checking or recently checked. Try again in a minute.':r.status===403?'Session or access expired. Reload and reconnect Google.':r.status===400?'Check the address, URL or date and try again.':'Request failed. Refresh to see the latest status.')
  return r.json()
 }
 function el(parent,tag,value,cls){
@@ -129,6 +131,97 @@ function dashboard(){
  board.scrollIntoView({behavior:'instant'})
 }
 const stamp=v=>new Date(v).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
+function enabled(j){return (j.mail===false?profile.basic:profile.allowed)?.[j.agent]}
+async function feed(alerts){
+ const {rows}=await request('history',{alerts})
+ openPanel(alerts?'Notifications':'Activity history','')
+ if(!rows.length)el(panel,'p',alerts?'No alerts yet. Try a test notification.':'Completed checks will appear here.')
+ if(alerts&&rows.some(r=>r.unread))action(panel,'Mark all read',async()=>{
+  await request('read',{before:rows[0].created});await refresh();await feed(true)
+ })
+ for(const r of rows){
+  const box=el(panel,'div','','entry')
+  el(box,'small',stamp(r.created)+(r.unread?' · Unread':''))
+  el(box,'h3',r.agent===-1?'Test':agents[r.agent][0]+' · Rule '+(r.slot+1))
+  el(box,'strong',r.status)
+  if(r.body)el(box,'p',r.body)
+ }
+}
+async function browserAlerts(){
+ if(!('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window))return alert('Browser push is unavailable here. Your in-app alerts still work.')
+ const permission=await Notification.requestPermission()
+ if(permission!=='granted')return alert('Notifications are off. You can allow them in your browser settings.')
+ await navigator.serviceWorker.register('/sw.js')
+ const reg=await navigator.serviceWorker.ready
+ const {key}=await request('push-key',{})
+ const current=await reg.pushManager.getSubscription()
+ const sub=current||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})
+ await request('device',sub.toJSON())
+ alert('Push enabled for this browser. Use Test notification to check delivery.')
+}
+function deliveries(){
+ openPanel('Delivery settings','')
+ el(panel,'p','Every rule saves alerts here. Edit a rule to choose email delivery. Browser push shows a private notice without message details.')
+ action(panel,'Enable browser push',browserAlerts,'btn')
+ action(panel,'Disable on this browser',async()=>{
+  const reg=await navigator.serviceWorker?.getRegistration()
+  const sub=await reg?.pushManager?.getSubscription()
+  if(sub){await request('device',{endpoint:sub.endpoint,remove:true});await sub.unsubscribe()}
+  alert('Push is off on this browser.')
+ },'btn outline')
+ action(panel,'Test notification',async()=>{
+  const email=profile.allowed[5]&&confirm('Also send one test email to '+profile.email+'? Cancel to test only in-app and push.')
+  const result=await request('test',{email:!!email})
+  await refresh()
+  el(panel,'p',result.status+' · Push accepted by '+result.pushed+' service(s). Check Notifications and your device.','hint')
+ },'btn')
+ el(panel,'p','Only enable push on a personal device. Turn it off here before sharing this browser.','hint')
+}
+async function applications(data={}){
+ const {rows}=await request('applications',data)
+ openPanel('Applications','')
+ el(panel,'p','Track up to 100 opportunities. Dates here are for planning. Choose Remind me to start a deadline alert.')
+ function edit(item={}){
+  openPanel('Track application','<form><label>Company & role<input name="roleName" required maxlength=120></label><label>Stage<select name="stage"><option>Saved</option><option>Applied</option><option>Assessment</option><option>Interview</option><option>Offer</option><option>Closed</option></select></label><label>Next action date<input type=date name="nextDate"></label><label>Official link (optional)<input name="source" type=url pattern="https://.*" maxlength=500></label><button class=btn>Save application</button></form>')
+  const f=panel.querySelector('form')
+  f.roleName.value=item.name||'';f.stage.value=item.stage||'Saved';f.nextDate.value=item.date||'';f.source.value=item.link||''
+  f.onsubmit=async e=>{
+   e.preventDefault()
+   const b=f.querySelector('button');b.disabled=true
+   try{await applications({id:item.id,item:{name:f.roleName.value,stage:f.stage.value,date:f.nextDate.value,link:f.source.value}})}catch(ex){alert(ex.message);b.disabled=false}
+  }
+ }
+ action(panel,'Add application',()=>edit(),'btn')
+ for(const r of rows.sort((a,b)=>(a.date||'z').localeCompare(b.date||'z'))){
+  const entry=el(panel,'div','','entry')
+  el(entry,'small',r.stage+(r.date?' · '+r.date:''))
+  el(entry,'h3',r.name)
+  const bar=el(entry,'div','','bar')
+  action(bar,'Edit',()=>edit(r))
+  if(r.link){const a=el(bar,'a','Open link','text');a.href=r.link;a.target='_blank';a.rel='noopener noreferrer'}
+  if(r.date)action(bar,'Remind me',()=>setup(5,{agent:5,detail:r.date,label:r.name.slice(0,80),choice:1}))
+  if(r.link)action(bar,'Watch page',()=>setup(2,{agent:2,detail:r.link,label:r.name.slice(0,80),choice:0}))
+  action(bar,'Delete',()=>confirm('Delete application? Separate monitors will keep running.')&&applications({id:r.id,remove:true}),'remove')
+ }
+}
+function toolsBar(jobs){
+ const stats=profile.stats||{}
+ const top=el(board,'div','','metrics')
+ for(const [title,v] of [['Running',jobs.filter(j=>j.active).length],['Checks · 7 days',stats.checks],['Alerts · 7 days',stats.alerts]]){
+  const block=el(top,'div','')
+  el(block,'small',title);el(block,'b',v??0)
+ }
+ const links=el(board,'div','','bar quick')
+ action(links,'Notifications'+(stats.unread?' ('+stats.unread+')':''),()=>feed(true))
+ action(links,'Activity',()=>feed(false))
+ action(links,'Delivery & test',deliveries)
+ action(links,'Applications',()=>applications())
+ action(links,'Watch a page',()=>setup(2))
+ action(links,'Add deadline',()=>setup(5))
+ if(jobs.some(j=>j.active&&!enabled(j)||j.status.includes('reconnect Google')||j.status.includes('Reconnect Google')))el(board,'div','Google needs attention. Use Reconnect on the affected rule.','notice warn')
+ else if(jobs.some(j=>j.mail||![2,5].includes(j.agent))&&(!profile.linked||Date.now()-Date.parse(profile.linked)>6*86400000))el(board,'div','Google test access can expire after a week. If checks fail, reconnect from the rule.','notice warn')
+}
+
 function renderBoard(){
  board.replaceChildren()
  board.hidden=!profile.email
@@ -138,7 +231,8 @@ function renderBoard(){
  el(bar,'h2','My agents')
  action(bar,'Refresh',()=>refresh())
  action(bar,'Sign out',()=>leave(false))
- el(board,'p','Alerts go to '+profile.email+' · Times shown in your local time.')
+ el(board,'p',profile.email+' · Local time · Up to five rules per agent')
+ toolsBar(jobs)
  if(notice)el(board,'div',notice,'notice')
  if(!jobs.length){
   const empty=el(board,'div','','empty')
@@ -150,26 +244,28 @@ function renderBoard(){
  const list=el(board,'div','','jobs')
  for(const j of jobs){
   const i=j.agent, busy=j.status==='Checking now'&&Date.parse(j.due)>Date.now()
-  const failed=j.status.startsWith('Check failed')||!profile.allowed[i]
+  const failed=j.status.startsWith('Check failed')||j.status.includes('Email failed')||!enabled(j)
   const late=j.active&&Date.now()-Date.parse(j.due)>600000
   const box=el(list,'article','','job')
   const title=el(box,'div','','bar')
   title.insertAdjacentHTML('afterbegin',icon(i))
-  el(title,'h3',agents[i][0])
+  el(title,'h3',agents[i][0]+' · '+(j.slot+1))
+  if(j.options.label)el(box,'strong',j.options.label)
+  el(box,'small',(j.mail?'In-app + email':'In-app')+(j.options.keyword?' · '+j.options.keyword:''))
   el(title,'span',!j.active?'Paused':failed?'Needs attention':busy?'Checking':late?'Delayed':'Active','pill'+(!j.active||failed||late?' warn':''))
   el(box,'p',agents[i][j.choice+4]+(j.detail?' · '+j.detail:'')+([3,5].includes(i)?' · '+j.zone:''))
-  el(box,'strong',profile.allowed[i]?j.status:'Reconnect Google to check this agent')
+  el(box,'strong',enabled(j)?j.status:'Reconnect Google to check this agent')
   el(box,'small','Last check · '+(j.checked?stamp(j.checked):'No completed checks yet'))
   if(j.active)el(box,'small',busy?'Check in progress':late?'Overdue since '+stamp(j.due)+' · Try Check now':Date.parse(j.due)<=Date.now()?'Next check · Due now':'Next check expected · '+stamp(j.due))
   const controls=el(box,'div','','bar actions')
   async function change(path,extra={}){
    notice=''
-   await request(path,{agent:i,...extra})
+   await request(path,{agent:i,slot:j.slot,...extra})
    await refresh()
   }
-  if(j.active&&profile.allowed[i])action(controls,'Check now',async()=>{box.querySelector('strong').textContent='Checking…';try{await change('check')}catch(e){await refresh();throw e}}).disabled=busy
-  if(failed)action(controls,'Reconnect',()=>setup(i,null,true))
-  action(controls,'Edit',()=>setup(i))
+  if(j.active&&enabled(j))action(controls,'Check now',async()=>{box.querySelector('strong').textContent='Checking…';try{await change('check')}catch(e){await refresh();throw e}}).disabled=busy
+  if(j.mail||![2,5].includes(i))action(controls,'Reconnect',()=>setup(i,null,true,j.slot))
+  action(controls,'Edit',()=>setup(i,null,false,j.slot))
   action(controls,j.active?'Pause':'Resume',()=>change('toggle',{active:!j.active}))
   action(controls,'Remove',()=>confirm('Remove '+agents[i][0]+' and its saved rule?')&&change('remove'),'remove')
  }
@@ -190,7 +286,7 @@ async function refresh(){
  profile=data
  accountBtn.textContent=profile.email?'My agents':'Sign in with Google'
  renderBoard()
- document.querySelectorAll('#cards .outline').forEach((b,i)=>b.textContent=profile.jobs?.some(j=>j.agent===i)?'Edit agent':'Set up agent')
+ document.querySelectorAll('#cards .outline').forEach((b,i)=>b.textContent=profile.jobs?.some(j=>j.agent===i)?'Add rule':'Set up agent')
  if(profile.email){
   const waiting=profile.jobs.some(j=>j.active&&(!j.checked||j.status==='Checking now')&&Date.parse(j.due)>Date.now()-60000)
   poll=setTimeout(()=>{if(!document.hidden)refresh()},waiting?3000:60000)
@@ -226,36 +322,65 @@ async function init(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&profile.email)refresh()})
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 init()
-function setup(i,draft=null,reconnect=false){
+function setup(i,draft=null,reconnect=false,editing=draft?.edit?draft.slot:null){
 if(profile.loading){
  openPanel('Loading your settings','<p>Checking your Google connection…</p>')
- refresh().then(()=>{if(dlg.open&&!profile.loading)setup(i,draft,reconnect)})
+ refresh().then(()=>{if(dlg.open&&!profile.loading)setup(i,draft,reconnect,editing)})
  return
 }
 const labels=['Sender to watch','','Public HTTPS page','','','Renewal date']
-const notes=['Checks the latest message in up to 50 unread inbox threads from the last 24 hours. Matches a sender or subject keywords.','Checks up to 50 recent sent threads from the last 30 days for unanswered messages. Some messages may need no reply.','Alerts when the page text changes. The first run saves a baseline. Use a public, static page without private tokens.','Emails up to 20 unread thread subjects once a day after the selected hour in your selected time zone.','Checks for overlapping timed events on your primary calendar.','Sends one reminder for the date you enter, using your selected time zone.']
+const notes=['Checks the latest message in up to 50 unread inbox threads from the last 24 hours. Matches a sender or subject keywords.','Checks up to 50 recent sent threads from the last 30 days for unanswered messages. Some messages may need no reply.','Alerts when the page text changes. The first run saves a baseline. Use a public, static page without private tokens.','Summarises up to 20 unread thread subjects once a day. Hosted briefs also include recent alert counts and upcoming application dates.','Checks for overlapping timed events on your primary calendar.','Sends one reminder for the date you enter, using your selected time zone.']
 openPanel('Free setup',picker(i,'setup')+'<p>'+notes[i]+'</p><form><label>Watch for<select name=pref>'+agents[i].slice(4).map((s,j)=>'<option value="'+j+'">'+s+'</option>').join('')+'</select></label>'+(labels[i]?'<label id=extra>'+labels[i]+'<input required maxlength=500 type="'+(i===0?'email':i===2?'url':'date')+'" name=detail></label>':'')+'<button class=btn>Generate script</button></form><p>Manual scripts run in your Google account every '+periods[i]+' minutes after installation. Alerts go to your email.</p>')
 const f=panel.querySelector('form')
 if(i===0)f.pref.onchange=()=>{f.detail.disabled=f.pref.value!=='0';f.detail.parentNode.style.display=f.detail.disabled?'none':'block'}
 if(i===5)f.detail.min=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)
-const job=profile.jobs?.find(j=>j.agent===i)
+const existing=(profile.jobs||[]).filter(j=>j.agent===i)
+const job=existing.find(j=>j.slot===editing)
 const prior=draft?.agent===i?draft:job
-if(prior){f.pref.value=String(prior.choice);if(f.detail)f.detail.value=prior.detail||'';f.pref.onchange?.()}
+const slot=job?.slot??[0,1,2,3,4].find(n=>!existing.some(j=>j.slot===n))
+if(prior){f.pref.value=String(prior.choice??0);if(f.detail)f.detail.value=prior.detail||'';f.pref.onchange?.()}
 if(i===0){
  f.detail.placeholder='sender@example.com'
- el(f.detail.parentNode,'small','Enter the person you want to hear from. Alerts go to your signed-in Gmail address. Messages you send yourself are excluded.')
+ el(f.detail.parentNode,'small','Enter the sender you want to track. Messages you send yourself are excluded.')
 }
+const hosted=el(f,'div','','prefs')
+const labelInput=el(el(hosted,'label','Rule name (optional)'),'input','')
+labelInput.maxLength=80;labelInput.value=prior?.options?.label||prior?.label||''
+let keywords
+if(i===2){
+ keywords=el(el(hosted,'label','Keywords (optional, comma-separated)'),'input','')
+ keywords.maxLength=100;keywords.placeholder='internship, shortlisted, last date'
+ keywords.value=prior?.options?.keyword||prior?.keyword||''
+ el(hosted,'small','Track lines matching any keyword, including links to PDFs. The first check sets a baseline. PDF contents and sign-in pages are excluded.')
+ const templates=el(hosted,'div','','bar actions')
+ for(const [name,terms] of [['Internships','internship,interns,trainee'],['Exams','admit card,result,registration'],['Scholarships','scholarship,fellowship']]){
+  action(templates,name,()=>{keywords.value=terms;if(!labelInput.value)labelInput.value=name})
+ }
+}
+const delivery=el(el(hosted,'label','Hosted delivery'),'select','')
+for(const [key,name] of [['app','In-app + enabled browser alerts'],['mail','Also send email to my Gmail']]){
+ const o=el(delivery,'option',name);o.value=key
+}
+delivery.value=(prior?.mail??![2,5].includes(i))?'mail':'app'
 const manual=f.querySelector('button')
-manual.textContent='Generate manual script';manual.type='submit'
+manual.textContent='Generate manual script (no hosted options)';manual.type='submit'
 
 const manualSubmit=manual
 if(profile.ready){
- const connected=profile.allowed?.[i]&&!reconnect
- const info=el(f,'p','Hosted · '+(profile.email?'Alerts to '+profile.email:'Sign in to receive alerts')+'. Checks start immediately, then run roughly every 30 minutes. '+(i===0?'You only get an email when the matching list changes and has results. ':'')+'Requires '+([0,1,3].includes(i)?'Gmail read and ':i===4?'Calendar read and ':'')+'Gmail send access. Google testing is invite-only.','hint')
+ f.insertBefore(hosted,manual)
+ const info=el(f,'p','','hint')
  f.insertBefore(info,manual)
  const button=document.createElement('button')
  button.className='btn';button.type='submit'
- button.textContent=!profile.email?'Sign in with Google':connected?(job?'Save and restart':'Start monitoring'):(reconnect?'Reconnect and restart':'Connect Google and start')
+ function explain(){
+  const mail=delivery.value==='mail'
+  const basic=[2,5].includes(i)&&!mail
+  const connected=basic||((mail?profile.allowed:profile.basic)?.[i]&&!reconnect)
+  info.textContent='Checks start now and repeat about every 30 minutes. '+(basic?'Basic sign-in only. No Gmail permission needed.':'Google testers only. Requires '+[([0,1,3].includes(i)?'Gmail read':i===4?'Calendar read':''),mail?'Gmail send':''].filter(Boolean).join(' and ')+'.')
+  button.disabled=slot===undefined
+  button.textContent=button.disabled?'Five rules saved · Edit an existing rule':!profile.email?'Sign in with Google':connected?(job?'Save and restart':'Start monitoring'):(reconnect?'Reconnect and restart':'Connect Google and start')
+ }
+ delivery.onchange=explain;explain()
  f.insertBefore(button,manual)
  manual.className='text manual'
  const error=el(f,'p','','err');error.role='alert'
@@ -263,7 +388,7 @@ if(profile.ready){
   e.preventDefault()
   if(e.submitter===manualSubmit)return script(e)
   if(button.disabled)return
-  const data={agent:i,choice:+f.pref.value,detail:f.detail&&!f.detail.disabled?f.detail.value.trim():'',zone:Intl.DateTimeFormat().resolvedOptions().timeZone,reconnect}
+  const data={agent:i,slot,edit:!!job,mail:delivery.value==='mail',keyword:keywords?.value||'',label:labelInput.value,choice:+f.pref.value,detail:f.detail&&!f.detail.disabled?f.detail.value.trim():'',zone:Intl.DateTimeFormat().resolvedOptions().timeZone,reconnect}
   if(i===0&&data.choice===0&&profile.email&&data.detail.toLowerCase()===profile.email.toLowerCase()){
    error.textContent='Enter the sender you want to track. You already receive alerts at this address. To watch any sender, choose Urgent subject keywords.'
    f.detail.focus()

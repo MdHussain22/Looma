@@ -56,16 +56,17 @@ const source=await readFile(new URL('./accounts.mjs',import.meta.url),'utf8')
 const isolated=source.replace("import {neon} from '@neondatabase/serverless'","const neon=()=>(...a)=>globalThis.fakeDb(...a)")
  .replace("'./monitor.mjs'",JSON.stringify(new URL('./monitor.mjs',import.meta.url).href))
  .replace("const env=process.env","const env={ACCOUNT_DATABASE_URL:'mock',LOOMA_SECRET:'local-test',GOOGLE_CLIENT_ID:'test',GOOGLE_CLIENT_SECRET:'test'}")
-const mock=await import('data:text/javascript;base64,'+Buffer.from(isolated).toString('base64'))
+const mock=await import('data:text/javascript;base64,'+Buffer.from(isolated.replaceAll("'./monitor.mjs'",JSON.stringify(new URL('./monitor.mjs',import.meta.url).href)).replaceAll("'./vault.mjs'",JSON.stringify(new URL('./vault.mjs',import.meta.url).href)).replaceAll("'./extras.mjs'",JSON.stringify(new URL('./extras.mjs',import.meta.url).href))).toString('base64'))
 let live,delivered=0,checked=0
 const tester={uid:'test',email:'test@example.com',scopes:'',token:null}
 globalThis.fakeDb=async (parts,...args)=>{
  const q=parts.join('?')
  if(q.includes('JOIN looma.sessions'))return [tester]
  if(q.startsWith('UPDATE looma.users')){tester.token=args[0];tester.scopes=args[1];return []}
+ if(q.includes('count(*) FILTER'))return [{}]
  if(q.startsWith('INSERT INTO looma.monitors')){
   live={uid:args[0],agent:args[1],choice:args[2],detail:args[3],zone:args[4],active:true}
-  return []
+  return [{slot:0}]
  }
  if(q.includes('RETURNING m.*'))return [{...live,...tester}]
  if(q.includes('SELECT 1 FROM'))return [1]
@@ -99,9 +100,42 @@ try{
  assert.equal((await endpoint('/auth/callback?code=test&state='+state,null,flow)).Location,'/?started=0')
  await new Promise(resolve=>setImmediate(resolve))
  assert.equal(checked,1);assert.equal(delivered,1)
- assert.equal(live.status,'Alert sent')
+ assert.equal(live.status,'Alert saved · Gmail accepted')
  assert.equal((await endpoint('/api/me')).data.jobs[0].detail,rule.detail)
  await endpoint('/api/check',{agent:0})
  assert.equal(checked,2);assert.equal(delivered,1)
  console.log('Hosted consent, first check, dashboard and duplicate suppression passed')
 }finally{globalThis.fetch=original;delete globalThis.fakeDb}
+import {changes,htmlLines} from './monitor.mjs'
+assert.deepEqual(needed(2,false),[])
+assert.deepEqual(needed(5,false),[])
+assert.deepEqual(needed(4,false),['https://www.googleapis.com/auth/calendar.events.readonly'])
+const baseline=htmlLines('<p>Other news</p><a href="new.pdf">Winter internship</a><script>internship</script>')
+const diff=changes(baseline,'scholarship,Internship',[])
+assert.equal(diff.sample.length,1)
+assert.match(diff.delta,/new.pdf/)
+assert.equal(changes(baseline.replace('Other news','Unrelated update'),'internship',diff.sample).hash,diff.hash)
+assert.match(changes(baseline.replace('new.pdf','results.pdf'),'internship',diff.sample).delta,/results.pdf/)
+console.log('Permission minimisation and website filters passed')
+import {runOne} from './monitor.mjs'
+import {pack} from './extras.mjs'
+const moment=new Date()
+const zone=Intl.supportedValuesOf('timeZone').find(z=>Number(moment.toLocaleString('en-GB',{timeZone:z,hour:'2-digit',hourCycle:'h23'}))>=9)
+const nextDay=new Date(+moment+86400000).toLocaleDateString('sv-SE',{timeZone:zone})
+let preview
+const fake=async(parts,...args)=>{
+ const q=parts.join('?')
+ if(q.includes('RETURNING m.*'))return [{uid:'a',agent:3,choice:0,zone,mail:false,detail:seal('','a')}]
+ if(q.includes('FROM looma.applications'))return [{content:pack({name:'Test internship',date:nextDay,stage:'Interview'},'a')}]
+ if(q.includes('SELECT count(*)'))return [{n:2}]
+ if(q.includes('SELECT 1 FROM'))return [1]
+ if(q.includes('WITH finished')){preview=open(args.at(-2),'a');return []}
+ throw Error('Unexpected SQL')
+}
+try{
+ globalThis.fetch=async()=>Response.json({threads:[]})
+ await runOne(fake,open,async()=>'mock','a',3,false)
+ assert.match(preview,/Test internship/)
+ assert.match(preview,/24 hours: 2/)
+}finally{globalThis.fetch=original}
+console.log('Daily Brief with application deadlines passed')

@@ -1,0 +1,13 @@
+ALTER TABLE looma.monitors ADD COLUMN slot integer NOT NULL DEFAULT 0 CHECK(slot BETWEEN 0 AND 4), ADD COLUMN mail boolean NOT NULL DEFAULT true, ADD COLUMN options text, ADD COLUMN snapshot text, ADD COLUMN seen text[] NOT NULL DEFAULT '{}';
+CREATE TABLE looma.additional_rules (CHECK(slot>0), PRIMARY KEY(uid,agent,slot), FOREIGN KEY(uid) REFERENCES looma.users(uid) ON DELETE CASCADE) INHERITS (looma.monitors);
+GRANT SELECT,INSERT,UPDATE,DELETE ON looma.additional_rules TO looma_app;
+ALTER TABLE looma.users ADD COLUMN linked_at timestamptz, ADD COLUMN last_test timestamptz;
+CREATE TABLE looma.activity(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),uid text NOT NULL REFERENCES looma.users(uid) ON DELETE CASCADE,agent int NOT NULL,slot int NOT NULL,created timestamptz NOT NULL DEFAULT now(),status text NOT NULL,body text,unread boolean NOT NULL DEFAULT false);
+CREATE INDEX activity_owner ON looma.activity(uid,created DESC);
+CREATE TABLE looma.devices(id text PRIMARY KEY,uid text NOT NULL REFERENCES looma.users(uid) ON DELETE CASCADE,subscription text NOT NULL);
+CREATE INDEX device_owner ON looma.devices(uid);
+CREATE TABLE looma.push_key(id integer PRIMARY KEY CHECK(id=1),pair text NOT NULL);
+CREATE TABLE looma.applications(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),uid text NOT NULL REFERENCES looma.users(uid) ON DELETE CASCADE,content text NOT NULL,updated timestamptz NOT NULL DEFAULT now());
+CREATE INDEX application_owner ON looma.applications(uid);
+GRANT SELECT,INSERT,UPDATE,DELETE ON looma.activity,looma.devices,looma.applications TO looma_app;
+GRANT SELECT,INSERT ON looma.push_key TO looma_app;
